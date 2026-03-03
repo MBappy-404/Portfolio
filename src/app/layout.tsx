@@ -7,6 +7,7 @@ import { ThemeProvider } from "next-themes";
 // import CustomCursor from "@/components/custom-cursor";
 import ParticleBackground from "@/components/particle-background";
 import MusicPlayerButton from "@/components/MusicPlayerButton";
+import PreloaderManager from "@/components/Preloader/PreloaderManager";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -47,8 +48,10 @@ export default function RootLayout({
 
           <div>
             <ProvidersWrapper>
-              <ParticleBackground />
-              {children}
+              <PreloaderManager>
+                <ParticleBackground />
+                {children}
+              </PreloaderManager>
             </ProvidersWrapper>
             {/* <MusicPlayerButton /> */}
           </div>

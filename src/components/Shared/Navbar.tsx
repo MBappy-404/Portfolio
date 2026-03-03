@@ -1,132 +1,200 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useLayoutEffect, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ThemeToggle } from "../theme-toggle";
 import { usePathname } from "next/navigation";
-import HamburgerMenuOverlay from "../AnimatedMenu";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { cn } from "@/lib/utils";
 import { Sparkles } from "lucide-react";
+import { ThemeToggle } from "../theme-toggle";
+import HamburgerMenuOverlay from "../AnimatedMenu";
 
-const items = [
-  { label: "Home", href: "/" },
-  { label: "Projects", href: "/projects" },
-  { label: "Blogs", href: "/blogs" },
-  { label: "Contact", href: "/contact" },
+// Safe useLayoutEffect for Next.js (avoids SSR warnings)
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+const navLinks = [
+  { name: "Home", href: "/" },
+  { name: "Projects", href: "/projects" },
+  { name: "Blogs", href: "/blogs" },
+  { name: "Contact", href: "/contact" },
 ];
 
 const Navbar = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const pathName = usePathname();
+  const pathname = usePathname();
 
-  const sections = [
-    { name: "home", pathname: "/" },
-    { name: "projects", pathname: "/projects" },
-    { name: "blogs", pathname: "/blogs" },
-    { name: "contact", pathname: "/contact" },
-  ];
+  // TypeScript Fix: Explicitly type the refs
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsVisible(true);
-        setScrolled(true);
-      } else {
-        setIsVisible(false);
-        setScrolled(false);
-      }
-    };
+  // TypeScript Fix: Initialize ref array correctly
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+  // 1. Handle Scroll Visibility
+  useIsomorphicLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      const header = headerRef.current;
+
+      // Initial state: Hidden (moved up by 100% of its height)
+      gsap.set(header, { yPercent: -100, opacity: 0 });
+
+      ScrollTrigger.create({
+        start: "top top",
+        end: 99999,
+        onUpdate: (self) => {
+          const currentScroll = self.scroll();
+
+          // LOGIC:
+          // 1. If we are at the very top ( < 100px), HIDE the navbar.
+          // 2. If we are scrolled down ( > 100px), SHOW the navbar.
+
+          if (currentScroll < 100) {
+            // We are at the top -> Hide
+            gsap.to(header, {
+              yPercent: -100,
+              opacity: 0,
+              duration: 0.3,
+              ease: "power2.out",
+              overwrite: true, // Important: overwrite previous animations
+            });
+          } else {
+            // We are scrolled down -> Show
+            gsap.to(header, {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.3,
+              ease: "power2.out",
+              overwrite: true,
+            });
+          }
+        },
+      });
+    }, headerRef);
+
+    return () => ctx.revert();
   }, []);
 
+  // 2. Handle the "Sliding Pill" (Active State Animation)
+  const moveIndicator = (element: HTMLElement | null) => {
+    if (!element || !indicatorRef.current) return;
+
+    const { offsetLeft, offsetWidth } = element;
+
+    gsap.to(indicatorRef.current, {
+      x: offsetLeft,
+      width: offsetWidth,
+      duration: 0.5,
+      ease: "elastic.out(1, 0.75)",
+      opacity: 1,
+      overwrite: "auto",
+    });
+  };
+
+  // Move indicator to active route on path change
+  useEffect(() => {
+    // Find the index of the current path
+    const activeIndex = navLinks.findIndex((link) => link.href === pathname);
+
+    // Pass the DOM element to the mover function
+    if (activeIndex !== -1 && linkRefs.current[activeIndex]) {
+      moveIndicator(linkRefs.current[activeIndex]);
+    } else if (indicatorRef.current) {
+      // Hide if no match
+      gsap.to(indicatorRef.current, { opacity: 0, duration: 0.3 });
+    }
+  }, [pathname]);
+
   return (
-    <AnimatePresence mode="wait">
-      {isVisible && (
-        <motion.header
-          initial={{ y: -100, opacity: 0, scale: 0.95 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: -100, opacity: 0, scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 200, damping: 20 }}
-          className="fixed top-6 inset-x-0 mx-auto z-[999]  max-w-[95%] md:max-w-4xl"
+    <header
+      ref={headerRef}
+      className="fixed top-0 left-0 right-0 z-[999] py-4 flex justify-center w-full opacity-0" // Added opacity-0 to prevent flash before JS loads
+    >
+      <div
+        className={cn(
+          "relative flex items-center justify-between",
+          "w-[95%] md:w-auto md:min-w-[700px] max-w-5xl",
+          "px-4 py-2 rounded-full",
+          "bg-white/70 dark:bg-black/60 backdrop-blur-md",
+          "border border-white/20 dark:border-white/10",
+          "shadow-[0_4px_20px_-2px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_20px_-2px_rgba(255,255,255,0.05)]",
+          "transition-all duration-300",
+        )}
+      >
+        {/* --- Logo Section --- */}
+        <div className="flex-shrink-0 mr-8">
+          <Link href="/" className="flex items-center gap-2 group">
+            <div className="relative flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-lg group-hover:scale-105 transition-transform duration-300">
+              <Sparkles size={16} />
+            </div>
+            <span className="text-lg font-bold tracking-tight text-gray-900 dark:text-white group-hover:text-indigo-500 transition-colors">
+              Bappy
+            </span>
+          </Link>
+        </div>
+
+        {/* --- Desktop Navigation --- */}
+        <nav
+          ref={navRef}
+          className="hidden md:flex relative items-center bg-transparent"
         >
-          {/* Main Glass Container */}
-          <div className={cn(
-            "relative flex items-center justify-between px-2 py-2 md:px-3 md:py-2.5 rounded-full transition-all duration-500",
-            // Glass Effect
-            "bg-white/10 dark:bg-black/40 backdrop-blur-xl saturate-150 supports-[backdrop-filter]:bg-white/5",
-            // Borders & Glow
-            "border border-white/20 dark:border-white/10 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]",
-            "ring-1 ring-black/5 dark:ring-white/5"
-          )}>
+          {/* The Sliding Indicator */}
+          <div
+            ref={indicatorRef}
+            className="absolute h-9 rounded-full bg-gray-100 dark:bg-white/10 -z-10 top-1/2 -translate-y-1/2 left-0 pointer-events-none opacity-0"
+          />
 
-            {/* Logo Section */}
-            <div className="pl-4 pr-6">
+          {navLinks.map((link, index) => {
+            const isActive = pathname === link.href;
+
+            return (
               <Link
-                href="/"
-                className="flex items-center gap-2 group"
+                key={link.href}
+                href={link.href}
+                // TS Fix: Cast to specific element type if needed, but 'el' usually infers correctly now
+                ref={(el) => {
+                  linkRefs.current[index] = el;
+                }}
+                onMouseEnter={(e) => moveIndicator(e.currentTarget)}
+                onMouseLeave={() => {
+                  const activeIdx = navLinks.findIndex(
+                    (l) => l.href === pathname,
+                  );
+                  if (activeIdx !== -1)
+                    moveIndicator(linkRefs.current[activeIdx]);
+                  else if (indicatorRef.current)
+                    gsap.to(indicatorRef.current, { opacity: 0 });
+                }}
+                className={cn(
+                  "relative px-5 py-2 text-sm font-medium transition-colors duration-300",
+                  isActive
+                    ? "text-black dark:text-white"
+                    : "text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white",
+                )}
               >
-                <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 text-white shadow-lg group-hover:shadow-purple-500/30 transition-all duration-300 group-hover:scale-110">
-                  <Sparkles size={16} className="animate-pulse" />
-                </div>
-                <span className="text-lg font-bold tracking-tight text-gray-800 dark:text-white font-orbitron group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-500 group-hover:to-blue-500 transition-all">
-                  Bappy
-                </span>
+                {link.name}
               </Link>
-            </div>
+            );
+          })}
+        </nav>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-1 p-1 bg-white/50 dark:bg-black/20 rounded-full border border-white/20 dark:border-white/5">
-              {sections.map((section) => {
-                const isActive = pathName === section.pathname;
+        {/* --- Right Actions --- */}
+        <div className="flex items-center gap-3 ml-auto md:ml-8 pl-4 border-l border-gray-200 dark:border-white/10">
+          <ThemeToggle />
 
-                return (
-                  <Link
-                    key={section.pathname}
-                    href={section.pathname}
-                    className={cn(
-                      "relative px-5 py-2 text-sm font-medium rounded-full transition-all duration-300 z-20",
-                      isActive
-                        ? "text-white dark:text-black"
-                        : "text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white"
-                    )}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="active-pill"
-                        className="absolute inset-0 bg-black dark:bg-white rounded-full -z-10 shadow-md"
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                      />
-                    )}
-                    <span className="capitalize relative z-10 mix-blend-normal">
-                      {section.name}
-                    </span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Right Side Actions */}
-            <div className="flex items-center gap-2 pl-4 pr-2">
-              <div className="hover:bg-gray-200/50 dark:hover:bg-white/10 p-2 rounded-full transition-colors duration-300">
-                <ThemeToggle />
-              </div>
-
-              {/* Mobile Menu Trigger */}
-              <div className="md:hidden block">
-                <HamburgerMenuOverlay items={items} />
-              </div>
-            </div>
-
-            {/* Bottom Glow Line for "Aura" effect */}
-            <div className="absolute -bottom-[1px] left-10 right-10 h-[1px] bg-gradient-to-r from-transparent via-purple-500/50 to-transparent opacity-50 blur-sm" />
+          <div className="md:hidden">
+            <HamburgerMenuOverlay
+              items={navLinks.map((n) => ({ label: n.name, href: n.href }))}
+            />
           </div>
-        </motion.header>
-      )}
-    </AnimatePresence>
+        </div>
+      </div>
+    </header>
   );
 };
 

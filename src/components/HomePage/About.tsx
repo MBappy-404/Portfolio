@@ -77,7 +77,7 @@ const About = () => {
     <section
       ref={containerRef}
       // FIX: Added 'orbitron.className' here so the font is applied globally to the section
-      className={`w-full py-24 md:py-40 px-4 md:px-8 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${inter.variable}`}
+      className={`w-full py-24 md:py-40 px-1 md:px-8 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${inter.variable}`}
       style={{ backgroundColor: "var(--page-bg)" }}
     >
       {/* --- CSS Variables --- */}
@@ -141,10 +141,10 @@ const About = () => {
           {/* Background Wrapper */}
           <div className="absolute inset-0 overflow-hidden rounded-[40px] pointer-events-none">
             {/* --- PARALLAX TEXT --- */}
-            <div className="absolute top-[5%] left-0 w-full select-none opacity-[0.03] z-0">
+            <div className="absolute top-[5%] left-0 w-full select-none dark:opacity-[0.05] opacity-[0.10] z-0">
               <div
                 ref={textTrackRef}
-                className="whitespace-nowrap uppercase font-black text-[100px] md:text-[100px] leading-[0.8] text-white"
+                className="whitespace-nowrap uppercase font-black text-[50px] md:text-[100px] leading-[0.8] text-white"
               >
                 Developer & UI Enthusiast
               </div>
@@ -231,14 +231,14 @@ const About = () => {
 
         {/* ================= BOTTOM CENTER TAB (WHITE BUTTON) ================= */}
         <div
-          className="absolute left-1/2 -translate-x-1/2 z-30 w-[280px] rotate-180 -translate-y-[60px] flex justify-center"
+          className="absolute left-1/2 -translate-x-1/2 z-30 w-[200px] md:w-[280px] rotate-180 -translate-y-[60px] flex justify-center"
           style={{
             top: "100%",
             height: "var(--tab-height)",
           }}
         >
           {/* Button Background is WHITE */}
-          <button className="w-full h-full bg-[#e2e4e8] flex items-center justify-center rounded-b-3xl relative group cursor-pointer shadow-[0_10px_40px_-10px_rgba(255,255,255,0.2)]">
+          <button className="w-full h-full bg-[#e6e8eb] flex items-center justify-center rounded-b-3xl relative group cursor-pointer shadow-[0_10px_40px_-10px_rgba(255,255,255,0.2)]">
             {/* Left Connector (Gradient to WHITE) */}
             <div
               className="absolute top-0 -left-[40px] w-[40px] h-[40px]"
@@ -257,14 +257,11 @@ const About = () => {
 
             {/* Icon Circle */}
             <div className="bg-black/10 p-2 mr-2 -rotate-180 rounded-full group-hover:bg-purple-600 group-hover:text-white text-black transition-all duration-300">
-              <ArrowRight
-                size={18}
-                className="group-hover:-rotate-45 transition-transform duration-300"
-              />
+              <ArrowRight className="group-hover:-rotate-45 w-4 h-4 md:w-5 md:h-5 transition-transform duration-300" />
             </div>
 
             {/* TEXT is BLACK */}
-            <span className="text-black font-extrabold tracking-widest text-sm uppercase group-hover:text-purple-600 transition-colors mr-3 -rotate-180">
+            <span className="text-black font-extrabold tracking-widest text-xs md:text-base uppercase group-hover:text-purple-600 transition-colors mr-3 -rotate-180">
               View My Works
             </span>
           </button>
