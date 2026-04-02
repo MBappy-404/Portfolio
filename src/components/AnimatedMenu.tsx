@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { cn } from "../lib/utils";
 import { Menu, X } from "lucide-react";
+import { usePreloader } from "./Preloader/PreloaderContext";
+import { usePathname } from "next/navigation";
 
 export interface MenuItem {
   label: string;
@@ -87,6 +89,8 @@ export const HamburgerMenuOverlay: React.FC<HamburgerMenuOverlayProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { navigateWithTransition, isExiting } = usePreloader();
+  const pathname = usePathname();
 
   const buttonSizes = {
     sm: "w-10 h-10",
@@ -119,7 +123,14 @@ export const HamburgerMenuOverlay: React.FC<HamburgerMenuOverlayProps> = ({
     }
 
     if (item.href && !item.onClick) {
-      window.location.href = item.href;
+      const isDifferentPage = pathname !== item.href;
+      if (isDifferentPage && !isExiting) {
+        // Close menu first, then trigger transition
+        setIsOpen(false);
+        onClose?.();
+        navigateWithTransition(item.href);
+        return;
+      }
     }
 
     if (!keepOpenOnItemClick) {

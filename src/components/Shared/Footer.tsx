@@ -1,5 +1,6 @@
 import { Github, Mail } from "lucide-react";
 import Link from "next/link";
+import TransitionLink from "../Preloader/TransitionLink";
 import React from "react";
 import { FaLinkedin } from "react-icons/fa";
 
@@ -11,10 +12,10 @@ const Footer = () => {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex flex-col items-center md:items-start gap-2">
-              <Link href="/" className="text-xl font-bold">
+              <TransitionLink href="/" className="text-xl font-bold">
                 <span className="text-[#0a0a0d]">Dev</span>
                 <span className="text-[#6c2bd9]">Bappy</span>
-              </Link>
+              </TransitionLink>
               <p className="text-sm text-muted-[#0a0a0d]">
                 © {new Date().getFullYear()} All rights reserved.
               </p>
