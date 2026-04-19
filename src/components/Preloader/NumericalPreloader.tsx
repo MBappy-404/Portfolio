@@ -42,13 +42,13 @@ export default function NumericalPreloader({
             for (let i = 0; i < 2; i++) {
                 for (let j = 0; j < 10; j++) {
                     const div = document.createElement("div");
-                    div.className = "num h-[100px]";
+                    div.className = "num h-[80px]";
                     div.textContent = j.toString();
                     counter3.appendChild(div);
                 }
             }
             const finalDiv = document.createElement("div");
-            finalDiv.className = "num h-[100px]";
+            finalDiv.className = "num h-[80px]";
             finalDiv.textContent = "0";
             counter3.appendChild(finalDiv);
         }
@@ -78,9 +78,9 @@ export default function NumericalPreloader({
         if (mode === "exit") {
             // Start state: screen transparent, L-shape huge and invisible
             tl.set(loadingScreenRef.current, { opacity: 0, pointerEvents: "auto" });
-            tl.set(loaderContainerRef.current, { background: "none", scale: 60, rotate: 45, x: 2500, y: 1000 });
-            tl.set(loader1Ref.current, { boxShadow: "none", opacity: 0, rotate: 90, y: -50, x: 0 });
-            tl.set(loader2Ref.current, { boxShadow: "none", opacity: 0, rotate: 0, x: -75, y: 75 });
+            tl.set(loaderContainerRef.current, { background: "none", scale: 100, rotate: 30, x: 3000, y: 1200 });
+            tl.set(loader1Ref.current, { boxShadow: "none", opacity: 0, rotate: 90, y: -30, x: 0 });
+            tl.set(loader2Ref.current, { boxShadow: "none", opacity: 0, rotate: 0, x: -45, y: 45 });
 
             // Fade in the black screen
             tl.to(loadingScreenRef.current, {
@@ -90,12 +90,12 @@ export default function NumericalPreloader({
             // Zoom the L-shape IN from huge to normal
             tl.to(loaderContainerRef.current, {
                 scale: 1, rotate: 0, x: 0, y: 0,
-                duration: 1.2, ease: "power3.inOut",
+                duration: 1.0, ease: "expo.inOut",
             }, 0);
 
             // Fade in the bars
             tl.to([loader1Ref.current, loader2Ref.current], {
-                opacity: 1, duration: 0.8, ease: "power2.out",
+                opacity: 1, duration: 0.8, ease: "expo.out",
             }, 0.2);
         }
 
@@ -104,80 +104,72 @@ export default function NumericalPreloader({
         // ============================================================
         else if (mode === "full") {
             // Counter animations
-            animateCounter(counter3, 5, 0);
-            animateCounter(counter2Ref.current, 6, 0);
-            animateCounter(counter1Ref.current, 2, 4);
+            animateCounter(counter3, 3.5, 0);
+            animateCounter(counter2Ref.current, 4, 0);
+            animateCounter(counter1Ref.current, 1.2, 2.8);
 
             // Loader fill
-            tl.fromTo(loader1Ref.current, { width: 0 }, { width: 200, duration: 6, ease: "power2.inOut" }, 0);
-            tl.fromTo(loader2Ref.current, { width: 0 }, { width: 100, duration: 6, ease: "power2.inOut" }, 0);
+            tl.fromTo(loader1Ref.current, { width: 0 }, { width: 120, duration: 4, ease: "expo.inOut" }, 0);
+            tl.fromTo(loader2Ref.current, { width: 0 }, { width: 60, duration: 4, ease: "expo.inOut" }, 0);
 
             // Remove digits
-            tl.to(".digit-anim", { top: "-150px", stagger: { amount: 0.25 }, duration: 0.8, ease: "power4.inOut" }, 6);
-            tl.set(loaderContainerRef.current, { background: "none" }, 5.95);
-            tl.set([loader1Ref.current, loader2Ref.current], { boxShadow: "none" }, 5.95);
+            tl.to(".digit-anim", { top: "-120px", stagger: { amount: 0.2 }, duration: 0.8, ease: "expo.inOut" }, 4);
+            tl.set(loaderContainerRef.current, { background: "none" }, 3.95);
+            tl.set([loader1Ref.current, loader2Ref.current], { boxShadow: "none" }, 3.95);
 
-            // L-shape formation
-            tl.to(loader1Ref.current, { rotate: 90, y: -50, duration: 0.5, ease: "power3.out" }, 6);
-            tl.to(loader2Ref.current, { x: -75, y: 75, duration: 0.5, ease: "power3.out" }, 6);
+            // L-shape formation (mathematically centered on X/Y axis)
+            tl.to(loader1Ref.current, { rotate: 90, y: -30, x: 0, duration: 0.5, ease: "power4.out" }, 4);
+            tl.to(loader2Ref.current, { x: -45, y: 45, duration: 0.5, ease: "power4.out" }, 4);
+            // Start rotation immediately with formation for a fluid feel (30 deg)
+            tl.to(loaderContainerRef.current, { rotate: 30, duration: 1.6, ease: "expo.inOut" }, 4);
 
             // Zoom expansion (reveal content)
             tl.to(loaderContainerRef.current, {
-                scale: 60, rotate: 45, x: 2500, y: 1000,
-                duration: 1.0, ease: "power2.inOut",
+                scale: 100, x: 3000, y: 1200,
+                duration: 1.2, ease: "expo.inOut",
                 onStart: () => { if (onRevealRef.current) onRevealRef.current(); },
-            }, 6.6);
+            }, 4.4);
 
             // Fade out screen
             tl.to(loadingScreenRef.current, {
-                opacity: 0, duration: 0.6, ease: "power2.inOut",
+                opacity: 0, duration: 0.8, ease: "power2.inOut",
                 onStart: () => {
                     if (loadingScreenRef.current)
                         loadingScreenRef.current.style.pointerEvents = "none";
                 },
-            }, 6.9);
+            }, 4.7);
         }
 
         // ============================================================
         // MODE: TRANSITION (Entrance - L-shape already formed, zoom out)
         // ============================================================
         else if (mode === "transition") {
-            // HARD RESET: Force everything into the correct starting state
-            // This is critical because the previous exit animation left DOM in a specific state
+            // No snap/glitch! Using the smaller L-shape already formed during EXIT.
             tl.set(loadingScreenRef.current, { opacity: 1, pointerEvents: "auto" });
-            tl.set(loaderContainerRef.current, {
-                background: "none", opacity: 1,
-                scale: 1, rotate: 0, x: 0, y: 0,
-            });
-            tl.set(loader1Ref.current, {
-                width: 200, height: 50,
-                rotate: 90, y: -50, x: 0,
-                opacity: 1, boxShadow: "none",
-            });
-            tl.set(loader2Ref.current, {
-                width: 100, height: 50,
-                rotate: 0, x: -75, y: 75,
-                opacity: 1, boxShadow: "none",
-            });
+            tl.set(loaderContainerRef.current, { background: "none", opacity: 1, scale: 1, rotate: 0, x: 0, y: 0 });
 
-            // Tiny pause so the sets are applied before animation starts
-            tl.to({}, { duration: 0.05 });
+            // Bars stay in their smaller L-shape position (mathematically centered)
+            tl.set(loader1Ref.current, { width: 120, height: 30, rotate: 90, y: -30, x: 0, opacity: 1, boxShadow: "none" });
+            tl.set(loader2Ref.current, { width: 60, height: 30, rotate: 0, x: -45, y: 45, opacity: 1, boxShadow: "none" });
 
-            // Zoom expansion (reveal content)
+            // Start rotation immediately for a fluid feel (30 deg)
+            tl.to(loaderContainerRef.current, { rotate: 30, duration: 1.6, ease: "expo.inOut" }, 0);
+
+            // Smooth zoom expansion to reveal content (Delayed to create pre-zoom tilt)
             tl.to(loaderContainerRef.current, {
-                scale: 60, rotate: 45, x: 2500, y: 1000,
-                duration: 1.0, ease: "power2.inOut",
+                scale: 100, x: 3000, y: 1200,
+                duration: 1.2, ease: "expo.inOut",
                 onStart: () => { if (onRevealRef.current) onRevealRef.current(); },
-            });
+            }, 0.4);
 
-            // Fade out screen
+            // Fade out screen with a nice overlap
             tl.to(loadingScreenRef.current, {
-                opacity: 0, duration: 0.6, ease: "power2.inOut",
+                opacity: 0, duration: 0.8, ease: "power2.inOut",
                 onStart: () => {
                     if (loadingScreenRef.current)
                         loadingScreenRef.current.style.pointerEvents = "none";
                 },
-            }, "-=0.4"); // Overlap with zoom
+            }, 0.8); // Starts midway through zoom for a smooth reveal
         }
 
         return () => {
@@ -192,35 +184,35 @@ export default function NumericalPreloader({
         >
             <div
                 ref={loaderContainerRef}
-                className="absolute top-1/2 left-1/2 w-[300px] h-[50px] -translate-x-1/2 -translate-y-1/2 flex items-center bg-neutral-800"
+                className="absolute top-1/2 left-1/2 w-[180px] h-[30px] -translate-x-1/2 -translate-y-1/2 flex items-center bg-neutral-800"
             >
                 <div
                     ref={loader1Ref}
-                    className="relative bg-white w-[200px] h-[50px] origin-center shadow-lg"
+                    className="relative bg-white w-[120px] h-[30px] origin-center shadow-lg"
                 />
                 <div
                     ref={loader2Ref}
-                    className="relative bg-white w-[100px] h-[50px] origin-center shadow-lg"
+                    className="relative bg-white w-[60px] h-[30px] origin-center shadow-lg"
                 />
             </div>
 
             {mode === "full" && (
                 <div
-                    className="fixed left-12 bottom-12 flex h-[100px] text-[100px] leading-[102px] font-normal overflow-hidden"
+                    className="fixed left-12 bottom-12 flex h-[80px] text-[80px] leading-[82px] font-normal overflow-hidden"
                     style={{
-                        clipPath: "polygon(0 0, 100% 0, 100% 100px, 0 100px)",
+                        clipPath: "polygon(0 0, 100% 0, 100% 80px, 0 80px)",
                     }}
                 >
                     <div ref={counter1Ref} className="digit-anim relative -top-3">
-                        <div className="num h-[100px]">0</div>
-                        <div className="num h-[100px] relative left-3">1</div>
+                        <div className="num h-[80px]">0</div>
+                        <div className="num h-[80px] relative left-3">1</div>
                     </div>
 
                     <div ref={counter2Ref} className="digit-anim relative -top-3">
-                        <div className="num h-[100px]">0</div>
-                        <div className="num h-[100px] relative left-2.5">1</div>
+                        <div className="num h-[80px]">0</div>
+                        <div className="num h-[80px] relative left-2.5">1</div>
                         {[2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
-                            <div key={n} className="num h-[100px]">
+                            <div key={n} className="num h-[80px]">
                                 {n}
                             </div>
                         ))}

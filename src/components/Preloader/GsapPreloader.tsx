@@ -44,15 +44,15 @@ export default function GsapPreloader({ visible }: GsapPreloaderProps) {
       svgRef.current,
       {
         clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
-        duration: 0.8,
-        ease: "power2.out",
+        duration: 0.7,
+        ease: "expo.out",
       },
       0
     );
 
     // Update loading stage
     tl.call(() => setLoadingStage(1), [], 0.3);
-    tl.to(progressRef.current, { width: "33%", duration: 0.6, ease: "power1.out" }, 0.2);
+    tl.to(progressRef.current, { width: "33%", duration: 0.6, ease: "expo.inOut" }, 0.2);
 
     // Stage 2: Morph to hexagon
     tl.to(
@@ -60,14 +60,14 @@ export default function GsapPreloader({ visible }: GsapPreloaderProps) {
       {
         clipPath:
           "polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)",
-        duration: 1,
-        ease: "power2.inOut",
+        duration: 0.8,
+        ease: "expo.inOut",
       },
-      0.5
+      0.6
     );
 
     tl.call(() => setLoadingStage(2), [], 1.2);
-    tl.to(progressRef.current, { width: "66%", duration: 0.8, ease: "power1.out" }, 0.7);
+    tl.to(progressRef.current, { width: "66%", duration: 0.7, ease: "expo.inOut" }, 0.7);
 
     // Stage 3: Morph to star/complex shape
     tl.to(
@@ -75,14 +75,14 @@ export default function GsapPreloader({ visible }: GsapPreloaderProps) {
       {
         clipPath:
           "polygon(50% 5%, 65% 35%, 95% 35%, 72% 55%, 85% 85%, 50% 68%, 15% 85%, 28% 55%, 5% 35%, 35% 35%)",
-        duration: 1.2,
-        ease: "power2.inOut",
+        duration: 0.9,
+        ease: "expo.inOut",
       },
       1.3
     );
 
-    tl.call(() => setLoadingStage(3), [], 2.2);
-    tl.to(progressRef.current, { width: "100%", duration: 0.6, ease: "power1.out" }, 1.5);
+    tl.call(() => setLoadingStage(3), [], 2.0);
+    tl.to(progressRef.current, { width: "100%", duration: 0.6, ease: "expo.inOut" }, 1.5);
 
     // Final: Collapse back to center (completion effect)
     tl.to(
@@ -90,12 +90,12 @@ export default function GsapPreloader({ visible }: GsapPreloaderProps) {
       {
         clipPath: "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)",
         duration: 0.6,
-        ease: "back.in",
+        ease: "expo.in",
       },
-      2.8
+      2.5
     );
 
-    tl.call(() => setLoadingStage(4), [], 3.3);
+    tl.call(() => setLoadingStage(4), [], 3.1);
 
     return () => {
       if (timelineRef.current) {
