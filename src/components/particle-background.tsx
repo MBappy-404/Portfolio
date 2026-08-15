@@ -18,90 +18,85 @@ export default function ParticleBackground() {
 
   const drawParticles = useCallback(
     (ctx: CanvasRenderingContext2D, particles: Particle[]) => {
-      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+      const colorBase = theme === "dark" ? "217, 217, 255" : "0, 0, 50";
 
       particles.forEach((particle) => {
-        ctx.beginPath()
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2)
-        ctx.fillStyle =
-          theme === "dark" ? `rgba(217, 217, 255, ${particle.opacity})` : `rgba(0, 0, 50, ${particle.opacity})`
-        ctx.fill()
-      })
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${colorBase}, ${particle.opacity})`;
+        ctx.fill();
+      });
     },
     [theme],
-  )
+  );
 
   const updateParticles = useCallback((particles: Particle[], width: number, height: number) => {
-    return particles.map((particle) => {
-      // Update position
-      let x = particle.x + particle.speedX
-      let y = particle.y + particle.speedY
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.speedX;
+      p.y += p.speedY;
 
-      // Bounce off edges
-      if (x < 0 || x > width) {
-        particle.speedX *= -1
-        x = particle.x + particle.speedX
-      }
-
-      if (y < 0 || y > height) {
-        particle.speedY *= -1
-        y = particle.y + particle.speedY
-      }
-
-      return {
-        ...particle,
-        x,
-        y,
-      }
-    })
-  }, [])
+      if (p.x < 0 || p.x > width) p.speedX *= -1;
+      if (p.y < 0 || p.y > height) p.speedY *= -1;
+    }
+    return particles;
+  }, []);
 
   const createParticles = useCallback((width: number, height: number, count: number): Particle[] => {
     return Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      size: Math.random() * 2 + 0.5,
-      speedX: (Math.random() - 0.5) * 0.3,
-      speedY: (Math.random() - 0.5) * 0.3,
-      opacity: Math.random() * 0.5 + 0.1,
-    }))
-  }, [])
+      size: Math.random() * 1.8 + 0.5,
+      speedX: (Math.random() - 0.5) * 0.25,
+      speedY: (Math.random() - 0.5) * 0.25,
+      opacity: Math.random() * 0.45 + 0.1,
+    }));
+  }, []);
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
 
     const handleResize = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-    }
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    };
 
-    handleResize()
-    window.addEventListener("resize", handleResize)
+    handleResize();
+    window.addEventListener("resize", handleResize, { passive: true });
 
-    // Create particles
-    const particleCount = Math.min(Math.floor(window.innerWidth * 0.05), 100)
-    let particles = createParticles(canvas.width, canvas.height, particleCount)
+    // Create optimized particle count
+    const particleCount = Math.min(Math.floor(width * 0.03), 50);
+    let particles = createParticles(width, height, particleCount);
 
-    // Animation loop
-    let animationId: number
+    // Animation loop with visibility check
+    let animationId: number;
     const animate = () => {
-      particles = updateParticles(particles, canvas.width, canvas.height)
-      drawParticles(ctx, particles)
-      animationId = requestAnimationFrame(animate)
-    }
+      if (!document.hidden) {
+        updateParticles(particles, width, height);
+        drawParticles(ctx, particles);
+      }
+      animationId = requestAnimationFrame(animate);
+    };
 
-    animate()
+    animate();
 
     return () => {
-      window.removeEventListener("resize", handleResize)
-      cancelAnimationFrame(animationId)
-    }
-  }, [createParticles, drawParticles, updateParticles])
+      window.removeEventListener("resize", handleResize);
+      cancelAnimationFrame(animationId);
+    };
+  }, [createParticles, drawParticles, updateParticles]);
 
-  return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0 opacity-40" />
+  return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0 opacity-35 transform-gpu" />;
 }
 

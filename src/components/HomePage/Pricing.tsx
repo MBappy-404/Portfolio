@@ -1,9 +1,21 @@
 "use client";
-import Image from "next/image";
-import React from "react";
- 
 
-// TypeScript interfaces
+import React, { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Check, X, Sparkles } from "lucide-react";
+import { Orbitron } from "next/font/google";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-orbitron",
+});
+
 interface PricingFeature {
   text: string;
   included: boolean;
@@ -19,231 +31,253 @@ interface PricingPlan {
   isPopular: boolean;
 }
 
-interface PricingCardProps {
-  plan: PricingPlan;
-}
-
-// SVG Icon for included features
-const CheckIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className="h-5 w-5 text-green-500 dark:text-green-400 mr-3 flex-shrink-0"
-    viewBox="0 0 20 20"
-    fill="currentColor"
-  >
-    <path
-      fillRule="evenodd"
-      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
-
-// SVG Icon for excluded features
-const TimesIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className="h-5 w-5 text-gray-400 dark:text-gray-500 mr-3 flex-shrink-0"
-    viewBox="0 0 20 20"
-    fill="currentColor"
-  >
-    <path
-      fillRule="evenodd"
-      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
-
-// Pricing Plans based on your skills
 const pricingPlans: PricingPlan[] = [
   {
-    name: "Starter Website",
-    price: "$299",
+    name: "Starter Landing",
+    price: "$199",
     pricePeriod: "one-time",
     description:
-      "Best for small businesses & individuals who need a modern landing page.",
+      "Best for startups & creators looking for a high-converting, animated landing page.",
     features: [
-      { text: "Responsive UI (React + Next.js)", included: true },
-      { text: "Tailwind CSS Styling", included: true },
-      { text: "Framer Motion Animations", included: true },
-      { text: "Basic SEO Setup", included: true },
-      { text: "Backend Integration", included: false },
-      { text: "Database (MongoDB/SQL)", included: false },
+      { text: "Premium Custom UI/UX Design", included: true },
+      { text: "Fully Responsive & Mobile Optimized", included: true },
+      { text: "Interactive Fluid Animations", included: true },
+      { text: "Basic SEO & Speed Optimization", included: true },
+      { text: "Contact Form & Social Integration", included: true },
+      { text: "Dynamic CMS & Content Management", included: false },
+      { text: "Custom API & Secure Auth Integration", included: false },
     ],
-    buttonText: "Get Started",
+    buttonText: "Start Starter Project",
     isPopular: false,
   },
   {
-    name: "Professional WebApp",
-    price: "$799",
-    pricePeriod: "project",
-    description: "For startups & growing teams who need scalable web apps.",
+    name: "Professional SaaS",
+    price: "$599",
+    pricePeriod: "one-time",
+    description:
+      "For established businesses needing custom databases, dashboard panels, and secure portals.",
     features: [
-      {
-        text: "Fullstack Development (React, Next.js, Node.js, Express)",
-        included: true,
-      },
-      { text: "Database (MongoDB, Mongoose, SQL)", included: true },
-      { text: "Authentication (JWT)", included: true },
-      { text: "API Integration & Optimization", included: true },
-      { text: "Advanced Animations (Framer Motion)", included: true },
-      { text: "Deployment (Vercel, Netlify, Render)", included: true },
+      { text: "Premium Custom UI/UX Design", included: true },
+      { text: "Fully Responsive & Mobile Optimized", included: true },
+      { text: "Interactive Fluid Animations", included: true },
+      { text: "Advanced SEO & Speed Optimization", included: true },
+      { text: "Contact Form & Social Integration", included: true },
+      { text: "Dynamic CMS & Content Management", included: true },
+      { text: "Custom API & Secure Auth Integration", included: true },
     ],
-    buttonText: "Start Project",
+    buttonText: "Start Professional Project",
     isPopular: true,
   },
   {
-    name: "Enterprise Solution",
+    name: "Enterprise Custom",
     price: "Custom",
     pricePeriod: null,
-    description: "Tailored solutions for global clients with complex needs.",
+    description:
+      "Tailored complex web platforms, analytics engines, and dedicated developer support.",
     features: [
-      { text: "Custom Web Applications", included: true },
-      { text: "Scalable Architecture with Node.js & Express", included: true },
-      { text: "Advanced Database Design (SQL + NoSQL)", included: true },
-      { text: "SSO & Secure Auth with JWT", included: true },
-      { text: "24/7 Support & Maintenance", included: true },
-      { text: "UI/UX Design with Figma", included: true },
-      { text: "Custom Deployment (Cloud, Vercel)", included: true },
+      { text: "Premium Custom UI/UX Design", included: true },
+      { text: "Fully Responsive & Mobile Optimized", included: true },
+      { text: "Interactive Fluid Animations", included: true },
+      { text: "Advanced SEO & Speed Optimization", included: true },
+      { text: "Dynamic CMS & Content Management", included: true },
+      { text: "Custom API & Secure Auth Integration", included: true },
+      { text: "Priority Support & Maintenance", included: true },
     ],
-    buttonText: "Contact Me",
+    buttonText: "Request Quote",
     isPopular: false,
   },
 ];
 
-// Individual Pricing Card Component
-const PricingCard: React.FC<PricingCardProps> = ({ plan }) => {
-  const cardClasses = `
-    bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xs
-    border rounded-2xl p-6 md:p-8 flex flex-col transition-all duration-300
-    hover:-translate-y-1 hover:shadow-xl dark:hover:shadow-2xl
-    ${
-      plan.isPopular
-        ? "border-2 border-indigo-500 dark:border-indigo-400 relative shadow-lg shadow-indigo-500/20 dark:shadow-indigo-400/20"
-        : "border-gray-200 dark:border-zinc-700 hover:border-gray-300 dark:hover:border-zinc-600"
-    }
-  `;
+export default function PricingSection() {
+  const containerRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
-  const buttonClasses = `
-  w-full py-3 px-6 rounded-lg cursor-pointer   font-medium mt-auto transition-all duration-300
-  border border-transparent focus:outline-none 
-  ${
-    plan.isPopular
-      ? "bg-[#6c2bd9]  dark:bg-[#6c2bd9] text-white shadow-lg shadow-indigo-500/30 dark:shadow-indigo-600/30 hover:bg-transparent hover:text-gray-800 hover:border-[#6c2bd9] dark:hover:bg-transparent dark:hover:text-white focus:ring-indigo-500 dark:focus:ring-indigo-400"
-      : `
-        bg-gray-200 hover:bg-[#6c2bd9] hover:dark:bg-[#6c2bd9]  dark:bg-zinc-800/70  
-        text-slate-800 dark:text-zinc-200 hover:text-white
-        border border-gray-300 dark:border-zinc-600
-        backdrop-blur-sm hover:shadow-md dark:hover:shadow-lg dark:hover:border-transparent hover:border-transparent
-      `
-  }
-`;
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // 1. Header Smooth Fade Up
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: headerRef.current,
+              start: "top 88%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      }
 
+      // 2. Staggered Cards Reveal
+      if (gridRef.current) {
+        const cards = gridRef.current.querySelectorAll(".pricing-card-item");
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 60, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: "top 82%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      }
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-      
-    <div className={cardClasses}>
-      {plan.isPopular && (
-        <div className="absolute top-0 right-4 -mt-3 bg-indigo-500 dark:bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
-          MOST POPULAR
-        </div>
-      )}
-      <h3 className="text-2xl font-bold text-gray-800 dark:text-zinc-100 mb-4">
-        {plan.name}
-      </h3>
-      <p className="text-gray-800 dark:text-zinc-100 text-4xl font-bold mb-2">
-        {plan.price}
-        {plan.pricePeriod && (
-          <span className="text-lg text-gray-500 dark:text-zinc-400 font-medium">
-            {" "}
-            {plan.pricePeriod}
+    <section
+      id="pricing"
+      ref={containerRef}
+      className={`relative  py-32 px-2 md:px-6 overflow-hidden bg-slate-50 text-slate-900 ${orbitron.variable}`}
+    >
+      {/* Optimized Background Lighting Effects */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[500px] bg-purple-200/20 rounded-full blur-[90px] pointer-events-none transform-gpu" />
+        <div className="absolute bottom-1/4 left-1/3 w-[450px] h-[400px] bg-indigo-200/20 rounded-full blur-[80px] pointer-events-none transform-gpu" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f080_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f080_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-60" />
+      </div>
+
+      <div className="max-w-6xl mx-auto relative z-10">
+        {/* Section Header */}
+        <div
+          ref={headerRef}
+          className="flex flex-col gap-2 items-center text-center mb-20 max-w-2xl mx-auto opacity-0"
+        >
+          <span className="text-[#6c2bd9] text-sm font-medium uppercase tracking-wider font-orbitron">
+            Pricing Packages
           </span>
-        )}
-      </p>
-      <p className="text-gray-600 dark:text-zinc-400 mb-8 text-sm h-10">
-        {plan.description}
-      </p>
-      <ul className="space-y-4 mb-8">
-        {plan.features.map((feature: PricingFeature, index: number) => (
-          <li
-            key={index}
-            className={`flex items-center ${
-              feature.included
-                ? "text-gray-700 dark:text-zinc-300"
-                : "text-gray-400 dark:text-zinc-500"
-            }`}
-          >
-            {feature.included ? <CheckIcon /> : <TimesIcon />}
-            <span>{feature.text}</span>
-          </li>
-        ))}
-      </ul>
-      <button className={buttonClasses}>{plan.buttonText} </button>
-    </div>
-    
-  );
-};
-
-// Main Pricing Section Component
-const PricingSection: React.FC = () => {
-  return (
-    <section id="pricing" className="relative py-16 sm:py-24 overflow-hidden">
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108, 43, 217, 0.15), transparent 70%)",
-        }}
-      />
-
-      <div className="relative container mx-auto px-4">
-        <div className="text-center max-w-4xl mx-auto mb-12 md:mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-zinc-100 mb-6 tracking-tight">
-            Service Pricing
+          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 font-orbitron">
+            Flexible Service Pricing
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 dark:text-zinc-400 max-w-2xl mx-auto">
-            Flexible plans designed for startups, businesses, and enterprises
-            worldwide. Get high-quality development with modern tech stack.
+          <div className="w-16 h-1 bg-[#6c2bd9]/50 rounded-full mt-4" />
+          <p className="text-slate-500 font-sans text-sm md:text-base leading-relaxed mt-2">
+            Get transparent, value-driven pricing. Every plan includes clean
+            code architecture, pixel-perfect layout responsiveness, and modern
+            development standards.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-          {pricingPlans.map((plan: PricingPlan, index: number) => (
-            <PricingCard key={index} plan={plan} />
-          ))}
-        </div>
+        {/* Pricing Cards Grid */}
+        <div
+          ref={gridRef}
+          className="pricing-grid grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch"
+        >
+          {pricingPlans.map((plan, index) => {
+            return (
+              <div
+                key={index}
+                className="pricing-card-item relative flex flex-col opacity-0 group/card transition-transform duration-300 ease-out hover:-translate-y-2.5"
+              >
+                {/* Popular card badge */}
+                {plan.isPopular && (
+                  <div className="absolute top-3 right-6 -translate-y-[25px] bg-purple-600 text-white text-[10px] font-black px-3.5 py-1 rounded-full uppercase tracking-wider font-sans shadow-md z-20 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-amber-300 fill-amber-300" />
+                    <span>Most Popular</span>
+                  </div>
+                )}
 
-        {/* Extra info */}
-        <div className="text-center mt-16 max-w-3xl mx-auto">
-          <p className="text-sm text-gray-500 dark:text-zinc-500 mb-4">
-            All projects include 1 month free support after delivery.
-          </p>
-          <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600 dark:text-zinc-400">
-            <span className="flex items-center">
-              <CheckIcon />
-              Cancel anytime
-            </span>
-            <span className="flex items-center">
-              <CheckIcon />
-              24/7 client support
-            </span>
-            <span className="flex items-center">
-              <CheckIcon />
-              Global delivery
-            </span>
-          </div>
+                <div
+                  className={`flex-1 relative rounded-3xl p-8 flex flex-col justify-between border transition-all duration-300 overflow-hidden bg-white ${plan.isPopular
+                    ? "border-purple-500 shadow-[0_15px_40px_-5px_rgba(168,85,247,0.14)] z-10"
+                    : "border-slate-200/80 hover:border-purple-400/50 shadow-xl hover:shadow-2xl"
+                    }`}
+                >
+                  {/* Popular card top glow line */}
+                  {plan.isPopular && (
+                    <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-purple-500 via-indigo-500 to-cyan-500" />
+                  )}
+
+                  {/* Plan Info */}
+                  <div>
+                    <h3 className="text-xl font-bold uppercase tracking-wide text-slate-800 mb-2 font-orbitron">
+                      {plan.name}
+                    </h3>
+                    <p className="text-slate-500 text-xs font-sans mb-8">
+                      {plan.description}
+                    </p>
+
+                    <div className="flex items-baseline gap-1 mb-8 font-orbitron">
+                      <span className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-700">
+                        {plan.price}
+                      </span>
+                      {plan.pricePeriod && (
+                        <span className="text-sm font-semibold uppercase text-slate-400 tracking-wider">
+                          / {plan.pricePeriod}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="h-px bg-slate-100 w-full mb-8" />
+
+                    {/* Features list */}
+                    <ul className="space-y-4 mb-8">
+                      {plan.features.map((feature, fIdx) => (
+                        <li
+                          key={fIdx}
+                          className={`flex items-start text-sm font-sans leading-relaxed ${feature.included ? "text-slate-600" : "text-slate-400"
+                            }`}
+                        >
+                          {feature.included ? (
+                            <div className="w-5 h-5 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">
+                              <Check className="w-3.5 h-3.5 text-purple-600" />
+                            </div>
+                          ) : (
+                            <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">
+                              <X className="w-3 h-3 text-slate-300" />
+                            </div>
+                          )}
+                          <span>{feature.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Action button */}
+                  <a href="#contact" className="w-full mt-4">
+                    <button
+                      className={`w-full py-4 px-6 rounded-2xl font-bold uppercase tracking-wider text-xs transition-all duration-300 cursor-pointer overflow-hidden relative group/btn ${plan.isPopular
+                        ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_10px_25px_-5px_rgba(108,43,217,0.3)] hover:opacity-95"
+                        : "border border-slate-200/80 hover:border-purple-400 hover:bg-slate-50 text-slate-800 bg-white"
+                        }`}
+                    >
+                      {/* Gloss sheen effect */}
+                      <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover/btn:animate-[shine_1.5s_ease-in-out_infinite]" />
+                      <span className="relative z-10">{plan.buttonText}</span>
+                    </button>
+                  </a>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
-       
-       
-      
 
-     
-
-   
+      <style jsx global>{`
+        @keyframes shine {
+          0% {
+            transform: translateX(-100%);
+          }
+          100% {
+            transform: translateX(200%);
+          }
+        }
+      `}</style>
     </section>
   );
-};
-
-export default PricingSection;
+}

@@ -1,12 +1,7 @@
 "use client";
-import { useScroll } from "framer-motion";
-import React, { useRef, useState } from "react";
+import React from "react";
 import HeroSection from "./Hero";
 import About from "./About";
-
-
-
-
 
 const HelperAnimation = ({
   scrollReady,
@@ -15,24 +10,15 @@ const HelperAnimation = ({
   scrollReady: boolean;
   setScrollReady: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
-  const targetRef = useRef<HTMLDivElement | null>(null);
-
-  // we create scroll only when ready
-  const { scrollYProgress } = useScroll({
-    // target: scrollReady ? targetRef : undefined,
-    target: targetRef,
-    offset: ["start start", "end end"],
-  });
   return (
-    <div>
-      <main ref={targetRef} className="relative">
-        {/* Hero Section */}
-        <HeroSection />
-        {/* About Section */}
-        <About />
-      </main>
+    <div className="relative">
+      {/* Hero Section */}
+      <HeroSection />
+      {/* About Section */}
+      <About />
     </div>
   );
 };
 
 export default HelperAnimation;
+

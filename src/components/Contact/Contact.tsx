@@ -1,9 +1,8 @@
 "use client";
 import { motion } from "framer-motion";
 import { useForm, SubmitHandler, UseFormRegisterReturn } from "react-hook-form";
-import { useTheme } from "next-themes";
 import { useState } from "react";
-import { Loader2, Mail, MapPin, Clock, ArrowUpRight, Send } from "lucide-react";
+import { Loader2, Mail, MapPin, Clock, ArrowUpRight, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAddMessageMutation } from "../redux/features/contact/contactApi";
 import { Orbitron, Inter } from "next/font/google";
@@ -26,14 +25,13 @@ type FormValues = {
   subject: string;
 };
 
-// ── Reusable input field ──────────────────────────────────────────────────────
+// ── Reusable input field (Always Dark styled for the form section) ───────────────
 const Field = ({
   label,
   id,
   type = "text",
   placeholder,
   error,
-  isDark,
   registration,
 }: {
   label: string;
@@ -41,14 +39,12 @@ const Field = ({
   type?: string;
   placeholder: string;
   error?: string;
-  isDark: boolean;
   registration: UseFormRegisterReturn;
 }) => (
   <div className="flex flex-col gap-1.5">
     <label
       htmlFor={id}
-      className="text-xs font-semibold uppercase tracking-widest"
-      style={{ color: isDark ? "#64748b" : "#94a3b8", fontFamily: "var(--font-inter)" }}
+      className="text-xs font-semibold uppercase tracking-widest text-[11px] text-slate-400 font-sans"
     >
       {label}
     </label>
@@ -57,26 +53,20 @@ const Field = ({
       type={type}
       {...registration}
       placeholder={placeholder}
-      className="w-full px-4 py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none"
-      style={{
-        backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "#f8fafc",
-        border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid #e2e8f0",
-        color: isDark ? "#f1f5f9" : "#0f172a",
-        fontFamily: "var(--font-inter)",
-      }}
+      className="w-full px-4 py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none placeholder-slate-500 bg-white/[0.03] border border-white/[0.08] text-[#f1f5f9] font-sans"
       onFocus={(e) => {
         e.target.style.borderColor = "#8b5cf6";
         e.target.style.boxShadow = "0 0 0 4px rgba(139,92,246,0.1)";
-        e.target.style.backgroundColor = isDark ? "rgba(139,92,246,0.05)" : "#faf8ff";
+        e.target.style.backgroundColor = "rgba(139,92,246,0.05)";
       }}
       onBlur={(e) => {
-        e.target.style.borderColor = isDark ? "rgba(255,255,255,0.08)" : "#e2e8f0";
+        e.target.style.borderColor = "rgba(255,255,255,0.08)";
         e.target.style.boxShadow = "none";
-        e.target.style.backgroundColor = isDark ? "rgba(255,255,255,0.04)" : "#f8fafc";
+        e.target.style.backgroundColor = "rgba(255,255,255,0.03)";
       }}
     />
     {error && (
-      <p className="text-xs text-red-400 mt-0.5" style={{ fontFamily: "var(--font-inter)" }}>
+      <p className="text-xs text-red-400 mt-0.5 font-sans">
         {error}
       </p>
     )}
@@ -85,7 +75,6 @@ const Field = ({
 
 // ── Main component ────────────────────────────────────────────────────────────
 const ContactPage = () => {
-  const { theme } = useTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
@@ -114,343 +103,357 @@ const ContactPage = () => {
     }
   };
 
-  const isDark = theme === "dark";
-
   const fadeUp = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0, y: 25 },
     show: (i: number) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] },
     }),
   };
 
   const infoItems = [
-    { icon: <Mail size={15} />, label: "Email", value: "hello@bappy.dev" },
-    { icon: <MapPin size={15} />, label: "Location", value: "Rajshahi, Bangladesh" },
-    { icon: <Clock size={15} />, label: "Response", value: "Within 24 hours" },
+    {
+      icon: <Mail size={18} />,
+      label: "Email Me",
+      value: "muhammadbappy989@gmail.com",
+      link: "mailto:muhammadbappy989@gmail.com"
+    },
+    {
+      icon: <MapPin size={18} />,
+      label: "My Location",
+      value: "Rajshahi, Bangladesh"
+    },
+    {
+      icon: <Clock size={18} />,
+      label: "Available Hours",
+      value: "Mon - Fri, 9AM - 6PM"
+    },
   ];
 
   return (
-    <div
-      className={`min-h-screen pt-28 pb-24 transition-colors duration-300 ${orbitron.variable} ${inter.variable}`}
-      style={{ backgroundColor: isDark ? "#080c14" : "#f8fafc" }}
-    >
-      {/* Subtle ambient background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute top-0 right-0 w-[700px] h-[700px] rounded-full"
-          style={{
-            background: isDark
-              ? "radial-gradient(circle at 70% 20%, rgba(139,92,246,0.1) 0%, transparent 55%)"
-              : "radial-gradient(circle at 70% 20%, rgba(139,92,246,0.05) 0%, transparent 55%)",
-          }}
-        />
-        <div
-          className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full"
-          style={{
-            background: isDark
-              ? "radial-gradient(circle at 30% 80%, rgba(99,102,241,0.08) 0%, transparent 55%)"
-              : "radial-gradient(circle at 30% 80%, rgba(99,102,241,0.04) 0%, transparent 55%)",
-          }}
-        />
-      </div>
+    <div className={`transition-colors duration-300 ${orbitron.variable} ${inter.variable}`}>
+      <style jsx global>{`
+        @property --border-angle {
+          syntax: "<angle>";
+          inherits: true;
+          initial-value: 0deg;
+        }
 
-      <div className="container mx-auto px-6 max-w-6xl relative z-10">
+        @keyframes border-spin {
+          100% {
+            --border-angle: 360deg;
+          }
+        }
 
-        {/* ── Page header ──────────────────────────────────────────── */}
-        <motion.div
-          custom={0}
-          variants={fadeUp}
-          initial="hidden"
-          animate="show"
-          className="mb-20"
-        >
-          <p
-            className="text-xs font-bold tracking-[0.3em] uppercase mb-4"
-            style={{ color: "#8b5cf6", fontFamily: "var(--font-inter)" }}
-          >
-            Get in Touch
-          </p>
-          <h1
-            className={`text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.9] ${orbitron.className}`}
-            style={{ color: isDark ? "#f1f5f9" : "#0f172a" }}
-          >
-            Say{" "}
-            <span
-              className="text-transparent bg-clip-text"
-              style={{ backgroundImage: "linear-gradient(135deg, #8b5cf6, #6366f1)" }}
-            >
-              Hello.
-            </span>
-          </h1>
-        </motion.div>
+        .animate-contact-border {
+          animation: border-spin 6s linear infinite;
+        }
+      `}</style>
 
-        {/* ── Two-column layout ─────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-16 items-start">
+      {/* ── SECTION 1: HERO & INFO GRID (WHITE BACKGROUND) ── */}
+      <section
+        className="min-h-screen flex flex-col justify-center pt-32 pb-24 relative overflow-hidden bg-white text-slate-900"
+        style={{ backgroundColor: "#ffffff" }}
+      >
+        {/* Soft light ambient glows */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-purple-500/5 blur-[130px] animate-[pulse_10s_infinite]" />
+          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-indigo-500/5 blur-[120px] animate-[pulse_12s_infinite_2s]" />
+        </div>
 
-          {/* LEFT — 2/5 */}
-          <div className="lg:col-span-2 flex flex-col gap-10">
-            <motion.p
-              custom={1}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="text-base leading-relaxed"
-              style={{ color: isDark ? "#64748b" : "#94a3b8", fontFamily: "var(--font-inter)" }}
-            >
-              Open to freelance projects, full-time roles, and creative
-              collaborations. Fill in the form or reach out directly.
-            </motion.p>
-
-            <motion.div
-              custom={2}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="flex flex-col gap-5"
-            >
-              {infoItems.map((item, i) => (
-                <div key={i} className="flex items-center gap-4">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                    style={{
-                      backgroundColor: isDark ? "rgba(139,92,246,0.1)" : "rgba(139,92,246,0.07)",
-                      color: "#8b5cf6",
-                    }}
-                  >
-                    {item.icon}
-                  </div>
-                  <div>
-                    <p
-                      className="text-[10px] font-semibold uppercase tracking-widest mb-0.5"
-                      style={{ color: isDark ? "#334155" : "#c0c8d4", fontFamily: "var(--font-inter)" }}
-                    >
-                      {item.label}
-                    </p>
-                    <p
-                      className="text-sm font-medium"
-                      style={{ color: isDark ? "#cbd5e1" : "#334155", fontFamily: "var(--font-inter)" }}
-                    >
-                      {item.value}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-
-            <div
-              style={{
-                height: 1,
-                background: isDark
-                  ? "linear-gradient(90deg, rgba(139,92,246,0.2), transparent)"
-                  : "linear-gradient(90deg, rgba(139,92,246,0.12), transparent)",
-              }}
-            />
-
-            <motion.div
-              custom={3}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="flex gap-3"
-            >
-              {["GitHub", "LinkedIn"].map((name) => (
-                <a
-                  key={name}
-                  href={name === "GitHub" ? "https://github.com" : "https://linkedin.com"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300"
-                  style={{
-                    border: isDark ? "1px solid rgba(255,255,255,0.1)" : "1px solid #e2e8f0",
-                    color: isDark ? "#64748b" : "#94a3b8",
-                    fontFamily: "var(--font-inter)",
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget;
-                    el.style.borderColor = "#8b5cf6";
-                    el.style.color = "#8b5cf6";
-                    el.style.transform = "translateY(-2px)";
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget;
-                    el.style.borderColor = isDark ? "rgba(255,255,255,0.1)" : "#e2e8f0";
-                    el.style.color = isDark ? "#64748b" : "#94a3b8";
-                    el.style.transform = "translateY(0)";
-                  }}
-                >
-                  {name}
-                  <ArrowUpRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </a>
-              ))}
-            </motion.div>
-          </div>
-
-          {/* RIGHT — 3/5 */}
+        <div className="container mx-auto px-6 max-w-6xl relative z-10 text-center">
           <motion.div
-            custom={2}
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            className="lg:col-span-3"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-2xl mx-auto mb-14"
           >
-            <div
-              className="rounded-2xl p-8 md:p-10"
-              style={{
-                backgroundColor: isDark ? "rgba(255,255,255,0.03)" : "#ffffff",
-                border: isDark ? "1px solid rgba(255,255,255,0.07)" : "1px solid #eaeff6",
-                boxShadow: isDark
-                  ? "0 24px 60px -12px rgba(0,0,0,0.5)"
-                  : "0 24px 60px -12px rgba(15,23,42,0.07)",
-              }}
-            >
-              <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Field
-                    label="Name"
-                    id="name"
-                    placeholder="Your name"
-                    error={errors.name?.message}
-                    isDark={isDark}
-                    registration={register("name", { required: "Name is required" })}
-                  />
-                  <Field
-                    label="Email"
-                    id="email"
-                    type="email"
-                    placeholder="your@email.com"
-                    error={errors.email?.message}
-                    isDark={isDark}
-                    registration={register("email", {
-                      required: "Email is required",
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: "Invalid email address",
-                      },
-                    })}
-                  />
-                </div>
-
-                <Field
-                  label="Subject"
-                  id="subject"
-                  placeholder="What's this about?"
-                  error={errors.subject?.message}
-                  isDark={isDark}
-                  registration={register("subject", { required: "Subject is required" })}
-                />
-
-                {/* Textarea */}
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="message"
-                    className="text-xs font-semibold uppercase tracking-widest"
-                    style={{ color: isDark ? "#64748b" : "#94a3b8", fontFamily: "var(--font-inter)" }}
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    {...register("message", {
-                      required: "Message is required",
-                      minLength: { value: 20, message: "At least 20 characters" },
-                    })}
-                    placeholder="Tell me about your project..."
-                    className="w-full resize-none px-4 py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none"
-                    style={{
-                      backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "#f8fafc",
-                      border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid #e2e8f0",
-                      color: isDark ? "#f1f5f9" : "#0f172a",
-                      fontFamily: "var(--font-inter)",
-                      lineHeight: 1.7,
-                    }}
-                    onFocus={(e) => {
-                      e.target.style.borderColor = "#8b5cf6";
-                      e.target.style.boxShadow = "0 0 0 4px rgba(139,92,246,0.1)";
-                      e.target.style.backgroundColor = isDark ? "rgba(139,92,246,0.05)" : "#faf8ff";
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = isDark ? "rgba(255,255,255,0.08)" : "#e2e8f0";
-                      e.target.style.boxShadow = "none";
-                      e.target.style.backgroundColor = isDark ? "rgba(255,255,255,0.04)" : "#f8fafc";
-                    }}
-                  />
-                  {errors.message && (
-                    <p className="text-xs text-red-400 mt-0.5" style={{ fontFamily: "var(--font-inter)" }}>
-                      {errors.message.message}
-                    </p>
-                  )}
-                </div>
-
-                {/* Submit button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="group w-full py-4 rounded-xl font-semibold text-sm tracking-wide text-white flex items-center justify-center gap-2.5 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{
-                    background: "linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)",
-                    boxShadow: "0 4px 20px -4px rgba(124,58,237,0.4)",
-                    fontFamily: "var(--font-inter)",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSubmitting) {
-                      const el = e.currentTarget;
-                      el.style.boxShadow = "0 8px 30px -4px rgba(124,58,237,0.5)";
-                      el.style.transform = "translateY(-1px)";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget;
-                    el.style.boxShadow = "0 4px 20px -4px rgba(124,58,237,0.4)";
-                    el.style.transform = "translateY(0)";
-                  }}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <Send
-                        size={14}
-                        className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
-                      />
-                    </>
-                  )}
-                </button>
-
-                {/* Success */}
-                {submitSuccess && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-3 px-4 py-3.5 rounded-xl"
-                    style={{
-                      backgroundColor: "rgba(34,197,94,0.07)",
-                      border: "1px solid rgba(34,197,94,0.2)",
-                    }}
-                  >
-                    <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: "#22c55e" }} />
-                    <p
-                      className="text-sm font-medium"
-                      style={{ color: "#22c55e", fontFamily: "var(--font-inter)" }}
-                    >
-                      Your message has been sent. I'll get back to you soon!
-                    </p>
-                  </motion.div>
-                )}
-
-              </form>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/5 border border-purple-500/10 text-purple-600 text-xs font-semibold uppercase tracking-[0.2em] mb-6">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Get in Touch</span>
             </div>
+
+            <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tight text-slate-900 mb-6 font-orbitron leading-tight">
+              Let's Build{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-600">
+                Something Great
+              </span>
+            </h1>
+
+            <p className="text-slate-500 font-sans text-sm md:text-base leading-relaxed">
+              Have a project in mind, want to collaborate, or just say hello? Reach out using the details below or fill out the form. Let's create something premium and impactful together.
+            </p>
           </motion.div>
 
+          {/* 3 Premium Light Info Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left max-w-5xl mx-auto">
+            {infoItems.map((item, i) => {
+              const cardContent = (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-600 mb-4 group-hover:scale-110 transition-transform duration-300">
+                    {item.icon}
+                  </div>
+                  <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-1 font-sans">
+                    {item.label}
+                  </h3>
+                  <p className="text-base font-semibold text-slate-800 font-sans break-all">
+                    {item.value}
+                  </p>
+                </>
+              );
+
+              return item.link ? (
+                <motion.a
+                  key={i}
+                  href={item.link}
+                  variants={fadeUp}
+                  initial="hidden"
+                  animate="show"
+                  custom={i}
+                  className="relative group rounded-2xl p-6 bg-white border border-slate-100 shadow-[0_15px_35px_rgba(0,0,0,0.02)] hover:border-purple-500/40 transition-all duration-300 backdrop-blur-md overflow-hidden block cursor-pointer"
+                >
+                  {cardContent}
+                </motion.a>
+              ) : (
+                <motion.div
+                  key={i}
+                  variants={fadeUp}
+                  initial="hidden"
+                  animate="show"
+                  custom={i}
+                  className="relative group rounded-2xl p-6 bg-white border border-slate-100 shadow-[0_15px_35px_rgba(0,0,0,0.02)] hover:border-purple-500/40 transition-all duration-300 backdrop-blur-md overflow-hidden"
+                >
+                  {cardContent}
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* ── SECTION 2: CONTACT GRID (BLACK BACKGROUND) ── */}
+      <section
+        className="py-24 relative overflow-hidden text-white"
+        style={{ backgroundColor: "#020617" }}
+      >
+        {/* Soft dark ambient glows */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-purple-900/10 blur-[130px] animate-[pulse_10s_infinite]" />
+          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-indigo-900/10 blur-[120px] animate-[pulse_12s_infinite_2s]" />
+        </div>
+
+        <div className="container mx-auto px-6 max-w-6xl relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-12 max-w-7xl mx-auto">
+
+            {/* Left Column: Text & Info Details */}
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8 }}
+              className="flex flex-col gap-4"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold font-orbitron uppercase tracking-tight text-white leading-tight">
+                Ready to bring <br className="hidden md:block" /> your ideas to life?
+              </h2>
+
+              <p className="text-slate-400 font-sans">
+                Want to connect or ask something? Drop me a line!
+              </p>
+
+              <div className="space-y-6 mt-4">
+                <div className="flex items-start gap-4">
+                  <div className="size-10 rounded-full bg-purple-500/10 flex items-center justify-center mt-1 flex-shrink-0">
+                    <Mail className="size-5 text-[#8b5cf6]" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white font-sans">Email</h4>
+                    <a
+                      href="mailto:muhammadbappy989@gmail.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-400 hover:text-[#8b5cf6] transition-colors font-sans"
+                    >
+                      muhammadbappy989@gmail.com
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="size-10 rounded-full bg-purple-500/10 flex items-center justify-center mt-1 flex-shrink-0">
+                    <svg className="size-5 text-[#8b5cf6] fill-[#8b5cf6]" viewBox="0 0 24 24">
+                      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white font-sans">LinkedIn</h4>
+                    <a
+                      href="https://www.linkedin.com/in/saroar-jahan-bappy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-400 hover:text-[#8b5cf6] transition-colors font-sans"
+                    >
+                      linkedin.com/in/saroar-jahan-bappy
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="size-10 rounded-full bg-purple-500/10 flex items-center justify-center mt-1 flex-shrink-0">
+                    <svg className="size-5 text-[#8b5cf6] fill-[#8b5cf6]" viewBox="0 0 24 24">
+                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white font-sans">GitHub</h4>
+                    <a
+                      href="https://github.com/MBappy-404"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-400 hover:text-[#8b5cf6] transition-colors font-sans"
+                    >
+                      github.com/MBappy-404
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Right Column: Glowing Conic Border Form Card */}
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8 }}
+            >
+              <div className="p-[1px] [background:linear-gradient(45deg,#080b11,theme(colors.slate.900),#172033)_padding-box,conic-gradient(from_var(--border-angle),theme(colors.slate.800/.30)_80%,theme(colors.purple.500)_86%,theme(colors.indigo.400)_90%,theme(colors.purple.500)_94%,theme(colors.slate.800/.50))_border-box] rounded-3xl border border-transparent animate-contact-border shadow-2xl">
+                <div className="bg-slate-950/70 p-6 md:p-10 rounded-[23px] backdrop-blur-xl">
+                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Field
+                        label="Name"
+                        id="name"
+                        placeholder="Your name"
+                        error={errors.name?.message}
+                        registration={register("name", { required: "Name is required" })}
+                      />
+                      <Field
+                        label="Email"
+                        id="email"
+                        type="email"
+                        placeholder="your@email.com"
+                        error={errors.email?.message}
+                        registration={register("email", {
+                          required: "Email is required",
+                          pattern: {
+                            value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                            message: "Invalid email address",
+                          },
+                        })}
+                      />
+                    </div>
+
+                    <Field
+                      label="Subject"
+                      id="subject"
+                      placeholder="What's this about?"
+                      error={errors.subject?.message}
+                      registration={register("subject", { required: "Subject is required" })}
+                    />
+
+                    {/* Textarea */}
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="message"
+                        className="text-xs font-semibold uppercase tracking-widest text-[11px] text-slate-400 font-sans"
+                      >
+                        Message
+                      </label>
+                      <textarea
+                        id="message"
+                        rows={5}
+                        {...register("message", {
+                          required: "Message is required",
+                          minLength: { value: 20, message: "At least 20 characters" },
+                        })}
+                        placeholder="Tell me about your project..."
+                        className="w-full resize-none px-4 py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none placeholder-slate-500 bg-white/[0.03] border border-white/[0.08] text-[#f1f5f9] font-sans"
+                        style={{ lineHeight: 1.7 }}
+                        onFocus={(e) => {
+                          e.target.style.borderColor = "#8b5cf6";
+                          e.target.style.boxShadow = "0 0 0 4px rgba(139,92,246,0.1)";
+                          e.target.style.backgroundColor = "rgba(139,92,246,0.05)";
+                        }}
+                        onBlur={(e) => {
+                          e.target.style.borderColor = "rgba(255,255,255,0.08)";
+                          e.target.style.boxShadow = "none";
+                          e.target.style.backgroundColor = "rgba(255,255,255,0.03)";
+                        }}
+                      />
+                      {errors.message && (
+                        <p className="text-xs text-red-400 mt-0.5 font-sans">
+                          {errors.message.message}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Submit Button */}
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="group relative cursor-pointer w-full py-4 rounded-xl font-semibold text-sm tracking-wide text-white flex items-center justify-center gap-2.5 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden bg-gradient-to-r from-purple-600 to-indigo-600 shadow-[0_10px_25px_-5px_rgba(124,58,237,0.3)] hover:shadow-[0_15px_30px_rgba(124,58,237,0.4)]"
+                      onMouseEnter={(e) => {
+                        if (!isSubmitting) {
+                          const el = e.currentTarget;
+                          el.style.transform = "translateY(-1px)";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        const el = e.currentTarget;
+                        el.style.transform = "translateY(0)";
+                      }}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          Send Message
+                          <Send
+                            size={14}
+                            className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
+                          />
+                        </>
+                      )}
+                    </button>
+
+                    {/* Success Message */}
+                    {submitSuccess && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex items-center gap-3 px-4 py-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5"
+                      >
+                        <span className="w-2 h-2 rounded-full flex-shrink-0 bg-emerald-500" />
+                        <p className="text-sm font-medium text-emerald-400 font-sans">
+                          Your message has been sent. I'll get back to you soon!
+                        </p>
+                      </motion.div>
+                    )}
+
+                  </form>
+                </div>
+              </div>
+            </motion.div>
+
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

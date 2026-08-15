@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cn } from "@/lib/utils";
-import { Sparkles, X, ArrowRight } from "lucide-react";
-import { ThemeToggle } from "../theme-toggle";
+import { Sparkles, X, ArrowRight, FolderKanban, BookOpen, Menu, Home, Mail, MessageSquare, Briefcase, Send } from "lucide-react";
 import { usePreloader } from "../Preloader/PreloaderContext";
 
 // Safe useLayoutEffect for Next.js (avoids SSR warnings)
@@ -28,6 +27,40 @@ const navLinks = [
 const Navbar = () => {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [showNavbar, setShowNavbar] = useState(pathname !== "/");
+  const [isOverDark, setIsOverDark] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const isHome = pathname === "/";
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY > 40) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+
+      if (isHome) {
+        if (currentScrollY > 150) {
+          setShowNavbar(true);
+        } else {
+          setShowNavbar(false);
+        }
+      } else {
+        setShowNavbar(true);
+      }
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [pathname]);
+
+  const isCollapsed = scrolled && !isHovered;
+
   const { navigateWithTransition, isExiting } = usePreloader();
 
   // Refs
@@ -39,61 +72,96 @@ const Navbar = () => {
   const mobileLinksRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // 1. Handle Scroll Visibility
   useIsomorphicLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const header = headerRef.current;
       const isMobile = window.innerWidth < 768;
-      
-      // Initial state: Hidden (moved up/down based on device)
-      gsap.set(header, { 
-        yPercent: isMobile ? 100 : -100, 
-        opacity: 0,
-        bottom: isMobile ? "1rem" : "auto", 
-        top: isMobile ? "auto" : "0"
+      const isHome = pathname === "/";
+
+      // Initial state
+      gsap.set(header, {
+        yPercent: isHome ? (isMobile ? 100 : -100) : 0,
+        opacity: isHome ? 0 : 1,
+        bottom: isMobile ? "1rem" : "auto",
+        top: isMobile ? "auto" : "1rem",
+        pointerEvents: isHome ? "none" : "auto"
       });
 
-      ScrollTrigger.create({
-        start: "top top",
-        end: 99999,
-        onUpdate: (self) => {
-          const isMobileNow = window.innerWidth < 768;
-          
-          // FOR MOBILE: Hide on scroll down, show on scroll up
-          if (isMobileNow) {
-            if (self.direction === 1) { // Scrolling Down
-              gsap.to(header, {
-                yPercent: 100, opacity: 0,
-                duration: 0.4, ease: "power2.out", overwrite: true,
-              });
-            } else { // Scrolling Up
-              gsap.to(header, {
-                yPercent: 0, opacity: 1,
-                duration: 0.4, ease: "power2.out", overwrite: true,
-              });
-            }
-          } 
-          // FOR DESKTOP: Current logic (Hide at top, show on scroll)
-          else {
-            const currentScroll = self.scroll();
-            if (currentScroll < 100) {
-              gsap.to(header, {
-                yPercent: -100, opacity: 0,
-                duration: 0.3, ease: "power2.out", overwrite: true,
-              });
-            } else {
-              gsap.to(header, {
-                yPercent: 0, opacity: 1,
-                duration: 0.3, ease: "power2.out", overwrite: true,
-              });
-            }
-          }
-        },
-      });
+      // Entry animation (only run if NOT homepage)
+      if (!isHome) {
+        gsap.to(header, {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: "power3.out"
+        });
+      }
     }, headerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [pathname]);
+
+  // Animate Navbar in/out based on showNavbar state
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || pathname !== "/") return;
+
+    const isMobile = window.innerWidth < 768;
+
+    if (showNavbar) {
+      gsap.to(header, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.5,
+        ease: "power2.out",
+        overwrite: "auto",
+        pointerEvents: "auto"
+      });
+    } else {
+      gsap.to(header, {
+        yPercent: isMobile ? 100 : -100,
+        opacity: 0,
+        duration: 0.5,
+        ease: "power2.inOut",
+        overwrite: "auto",
+        pointerEvents: "none"
+      });
+    }
+  }, [showNavbar, pathname]);
+
+  // Dynamic ScrollTrigger to check if Navbar is scrolling over dark background sections
+  useEffect(() => {
+    if (pathname !== "/" || typeof window === "undefined") {
+      setIsOverDark(false);
+      return;
+    }
+
+    let triggers: ScrollTrigger[] = [];
+
+    const timer = setTimeout(() => {
+      const darkElements = Array.from(document.querySelectorAll("[data-dark-section='true']"));
+
+      darkElements.forEach((el) => {
+        const trigger = ScrollTrigger.create({
+          trigger: el,
+          start: () => window.innerWidth < 768 ? "top bottom-=80px" : "top 80px",
+          end: () => window.innerWidth < 768 ? "bottom bottom-=20px" : "bottom 20px",
+          onToggle: () => {
+            const anyActive = triggers.some((t) => t.isActive);
+            setIsOverDark(anyActive);
+          }
+        });
+        triggers.push(trigger);
+      });
+
+      ScrollTrigger.refresh();
+    }, 1000);
+
+    return () => {
+      clearTimeout(timer);
+      triggers.forEach((t) => t.kill());
+    };
+  }, [pathname]);
 
   // 2. Handle the "Sliding Pill" (Active State Animation)
   const moveIndicator = (element: HTMLElement | null) => {
@@ -115,45 +183,38 @@ const Navbar = () => {
     }
   }, [pathname]);
 
-  // 3. Mobile Menu Animations
+  // 3. Mobile Menu Animations (Simple & Clean)
   const openMobileMenu = useCallback(() => {
     setMobileMenuOpen(true);
     document.body.style.overflow = "hidden";
 
-    // Show menu with expanding circle clip-path from BOTTOM RIGHT
-    gsap.set(mobileMenuRef.current, { visibility: "visible", pointerEvents: "all" });
-    gsap.to(mobileMenuRef.current, {
-      clipPath: "circle(150% at calc(100% - 40px) calc(100% - 40px))",
-      duration: 0.8,
-      ease: "power3.inOut"
-    });
+    const menu = mobileMenuRef.current;
+    if (!menu) return;
 
-    // Stagger animate menu items with scale and opacity
-    const items = mobileLinksRef.current?.children;
-    if (items) {
-      gsap.fromTo(
-        items,
-        { scale: 0.85, opacity: 0, y: 30 },
-        {
-          scale: 1, opacity: 1, y: 0,
-          duration: 0.6,
-          ease: "back.out(1.4)",
-          stagger: 0.1,
-          delay: 0.3
-        }
-      );
-    }
+    gsap.set(menu, { visibility: "visible", pointerEvents: "all" });
+    gsap.fromTo(
+      menu,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: 0.3,
+        ease: "power2.out"
+      }
+    );
   }, []);
 
   const closeMobileMenu = useCallback(() => {
-    gsap.to(mobileMenuRef.current, {
-      clipPath: "circle(0% at calc(100% - 40px) calc(100% - 40px))",
-      duration: 0.6,
-      ease: "power3.inOut",
+    const menu = mobileMenuRef.current;
+    if (!menu) return;
+
+    gsap.to(menu, {
+      opacity: 0,
+      duration: 0.25,
+      ease: "power2.in",
       onComplete: () => {
         setMobileMenuOpen(false);
         document.body.style.overflow = "";
-        gsap.set(mobileMenuRef.current, { visibility: "hidden", pointerEvents: "none" });
+        gsap.set(menu, { visibility: "hidden", pointerEvents: "none" });
       },
     });
   }, []);
@@ -180,28 +241,69 @@ const Navbar = () => {
 
   return (
     <>
+      <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+        
+        .signature-logo {
+          font-family: 'Dancing Script', cursive;
+        }
+      `}</style>
+
       <header
         ref={headerRef}
-        className="fixed md:top-0 md:bottom-auto bottom-4 left-0 right-0 z-[999] md:py-4 py-0 flex justify-center w-full opacity-0"
+        className="fixed top-4 left-0 right-0 z-[999] hidden md:flex justify-center w-full opacity-0"
       >
         <div
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onClick={() => {
+            if (scrolled) {
+              setIsHovered((prev) => !prev);
+            }
+          }}
           className={cn(
-            "relative flex items-center justify-between",
-            "w-[92%] md:w-auto md:min-w-[700px] max-w-5xl",
-            "px-4 py-2.5 rounded-full",
-            "bg-white/70 dark:bg-black/60 backdrop-blur-xl",
-            "border border-white/20 dark:border-white/10",
-            "shadow-[0_8px_32px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_8px_32px_-4px_rgba(255,255,255,0.05)]",
-            "transition-all duration-300",
+            "relative flex items-center justify-start transition-all duration-[750ms] ease-[cubic-bezier(0.25,1,0.5,1)] select-none overflow-hidden",
+            isOverDark ? "border border-white/25" : "border border-white/10",
+            isCollapsed
+              ? cn(
+                "w-[95px] h-10 px-3 rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.25)] cursor-pointer hover:border-violet-500/50 transition-colors duration-500",
+                isOverDark ? "bg-zinc-800" : "bg-black"
+              )
+              : "w-[92%] md:w-[560px] h-14 px-5 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-xl shadow-[0_8px_32px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_8px_32px_-4px_rgba(255,255,255,0.05)]"
           )}
         >
-          {/* --- Logo Section --- */}
-          <div className="flex-shrink-0 md:mr-8">
-            <TransitionLink href="/" className="flex items-center gap-2 group">
-              <div className="relative flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-lg group-hover:scale-105 transition-transform duration-300">
-                <Sparkles size={16} />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-gray-900 dark:text-white group-hover:text-indigo-500 transition-colors">
+          {/* --- Logo Section (Menu / Bappy Switcher) --- */}
+          <div
+            className={cn(
+              "flex-shrink-0 h-9 flex items-center transition-all duration-[750ms] ease-[cubic-bezier(0.25,1,0.5,1)]",
+              isCollapsed
+                ? "relative left-1/2 -translate-x-1/2 w-[70px] justify-center"
+                : "relative left-0 translate-x-0 w-[80px] justify-start"
+            )}
+          >
+            {/* "Menu" Text (Shown when collapsed) */}
+            <span
+              className={cn(
+                "absolute text-sm font-semibold tracking-wider text-white font-sans transition-all duration-[750ms] ease-[cubic-bezier(0.25,1,0.5,1)] whitespace-nowrap",
+                isCollapsed
+                  ? "opacity-100 scale-100"
+                  : "opacity-0 scale-75 -translate-x-6 pointer-events-none"
+              )}
+            >
+              Menu
+            </span>
+
+            {/* "Bappy" Cursive Logo (Shown when expanded) */}
+            <TransitionLink
+              href="/"
+              className={cn(
+                "absolute flex items-center transition-all duration-[750ms] ease-[cubic-bezier(0.25,1,0.5,1)] whitespace-nowrap",
+                isCollapsed
+                  ? "opacity-0 scale-75 translate-x-6 pointer-events-none"
+                  : "opacity-100 scale-100"
+              )}
+            >
+              <span className="signature-logo text-2xl md:text-3xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent group-hover:scale-105 transition-all duration-300">
                 Bappy
               </span>
             </TransitionLink>
@@ -210,7 +312,12 @@ const Navbar = () => {
           {/* --- Desktop Navigation --- */}
           <nav
             ref={navRef}
-            className="hidden md:flex relative items-center bg-transparent"
+            className={cn(
+              "hidden md:flex relative items-center bg-transparent transition-all duration-[750ms] ease-[cubic-bezier(0.25,1,0.5,1)] origin-center whitespace-nowrap",
+              isCollapsed
+                ? "max-w-0 opacity-0 pointer-events-none -translate-x-4 scale-75 overflow-hidden m-0 p-0"
+                : "max-w-[420px] opacity-100 pointer-events-auto translate-x-0 scale-100 ml-auto"
+            )}
           >
             <div
               ref={indicatorRef}
@@ -244,25 +351,111 @@ const Navbar = () => {
               );
             })}
           </nav>
-
-          {/* --- Right Actions --- */}
-          <div className="flex items-center gap-3 ml-auto md:ml-8 pl-4 border-l border-gray-200 dark:border-white/10">
-            <ThemeToggle />
-
-            {/* Mobile Menu Button */}
-            <button
-              className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-md active:scale-95 transition-transform"
-              onClick={openMobileMenu}
-              aria-label="Open menu"
-            >
-              <div className="flex flex-col gap-[5px]">
-                <span className="block w-4 h-[2px] bg-white rounded-full" />
-                <span className="block w-3 h-[2px] bg-white rounded-full" />
-              </div>
-            </button>
-          </div>
         </div>
       </header>
+
+      {/* === CLEAN & PREMIUM MOBILE BOTTOM DOCK (MOBILE ONLY) === */}
+      <nav className="fixed bottom-0 left-0 right-0 z-[999] md:hidden pointer-events-auto w-full bg-[#050508]/95 backdrop-blur-2xl rounded-t-[24px] pt-2 pb-3 px-2 shadow-[inset_0_2px_12px_rgba(139,92,246,0.35),inset_0_1px_0_rgba(167,139,250,0.4)] select-none">
+
+        <div className="grid grid-cols-5 items-center justify-items-center w-full max-w-md mx-auto relative">
+
+          {/* Item 1: Home */}
+          <TransitionLink
+            href="/"
+            className="flex flex-col items-center justify-center py-1 group cursor-pointer w-full"
+          >
+            <Home
+              className={cn(
+                "w-5 h-5 transition-all duration-300 group-active:scale-90",
+                pathname === "/"
+                  ? "text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.8)]"
+                  : "text-gray-400 group-hover:text-white"
+              )}
+            />
+            <span
+              className={cn(
+                "text-[10px] font-semibold tracking-wider font-sans mt-1 transition-colors duration-300",
+                pathname === "/" ? "text-white font-bold" : "text-gray-400 group-hover:text-white"
+              )}
+            >
+              Home
+            </span>
+          </TransitionLink>
+
+          {/* Item 2: Projects */}
+          <TransitionLink
+            href="/projects"
+            className="flex flex-col items-center justify-center py-1 group cursor-pointer w-full"
+          >
+            <FolderKanban
+              className={cn(
+                "w-5 h-5 transition-all duration-300 group-active:scale-90",
+                pathname.startsWith("/projects")
+                  ? "text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.8)]"
+                  : "text-gray-400 group-hover:text-white"
+              )}
+            />
+            <span
+              className={cn(
+                "text-[10px] font-semibold tracking-wider font-sans mt-1 transition-colors duration-300",
+                pathname.startsWith("/projects") ? "text-white font-bold" : "text-gray-400 group-hover:text-white"
+              )}
+            >
+              Projects
+            </span>
+          </TransitionLink>
+
+          {/* Item 3: Center Raised Glowing Contact Button */}
+          <div className="relative -top-5 flex flex-col items-center justify-center z-20">
+            <div className="p-1 rounded-2xl bg-[#050508] border border-white/15 shadow-[0_0_20px_rgba(139,92,246,0.4)]">
+              <div className="p-[2px] rounded-xl bg-gradient-to-tr from-[#6c2bd9] via-[#8b5cf6] to-[#a78bfa] shadow-[0_0_15px_rgba(139,92,246,0.6)]">
+                <TransitionLink
+                  href="/contact"
+                  className="w-12 h-12 rounded-[14px] bg-gradient-to-b from-[#161824] to-[#06060a] flex items-center justify-center active:scale-95 transition-transform group"
+                  aria-label="Contact Me"
+                >
+                  <MessageSquare className="w-6 h-6 text-white fill-white/20 transition-transform duration-300 group-hover:scale-110" />
+                </TransitionLink>
+              </div>
+            </div>
+          </div>
+
+          {/* Item 4: Blogs */}
+          <TransitionLink
+            href="/blogs"
+            className="flex flex-col items-center justify-center py-1 group cursor-pointer w-full"
+          >
+            <BookOpen
+              className={cn(
+                "w-5 h-5 transition-all duration-300 group-active:scale-90",
+                pathname.startsWith("/blogs")
+                  ? "text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.8)]"
+                  : "text-gray-400 group-hover:text-white"
+              )}
+            />
+            <span
+              className={cn(
+                "text-[10px] font-semibold tracking-wider font-sans mt-1 transition-colors duration-300",
+                pathname.startsWith("/blogs") ? "text-white font-bold" : "text-gray-400 group-hover:text-white"
+              )}
+            >
+              Blogs
+            </span>
+          </TransitionLink>
+
+          {/* Item 5: More */}
+          <button
+            onClick={openMobileMenu}
+            className="flex flex-col items-center justify-center py-1 group cursor-pointer w-full"
+          >
+            <Menu className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors duration-300 group-active:scale-90" />
+            <span className="text-[10px] font-semibold tracking-wider font-sans mt-1 text-gray-400 group-hover:text-white transition-colors duration-300">
+              More
+            </span>
+          </button>
+
+        </div>
+      </nav>
 
       {/* === MOBILE MENU (Fancy Full-Screen Overlay) === */}
       <div
@@ -272,23 +465,13 @@ const Navbar = () => {
           "invisible pointer-events-none" // Hidden by default, toggled via GSAP
         )}
         style={{
-          clipPath: "circle(0% at top right)",
           fontFamily: "var(--font-orbitron), sans-serif",
         }}
       >
-        {/* Close Button Inside Overlay */}
-        <button
-          onClick={closeMobileMenu}
-          className="absolute top-8 right-8 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all border border-white/10 group"
-          aria-label="Close menu"
-        >
-          <X size={24} className="text-white transition-transform group-hover:rotate-90 duration-300" />
-        </button>
-
         {/* Navigation Links centered */}
-        <div 
-          ref={mobileLinksRef} 
-          className="w-full max-w-lg flex flex-col items-center justify-center gap-8 text-center"
+        <div
+          ref={mobileLinksRef}
+          className="w-full max-w-lg flex flex-col items-center justify-center gap-7 text-center z-10"
         >
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
@@ -296,40 +479,36 @@ const Navbar = () => {
               <button
                 key={link.href}
                 onClick={() => handleMobileLinkClick(link.href)}
-                className={cn(
-                  "relative group block w-full outline-none",
-                  "transition-all duration-300",
-                )}
+                className="relative group block w-full outline-none"
               >
                 <div className="flex flex-col items-center">
                   <span className={cn(
-                    "text-4xl md:text-6xl font-black tracking-tighter uppercase mb-2",
-                    "transition-all duration-500",
-                    isActive 
-                      ? "text-transparent bg-clip-text bg-gradient-to-b from-white via-gray-200 to-gray-500 scale-110" 
-                      : "text-white/40 hover:text-white hover:scale-105"
+                    "text-3xl md:text-5xl font-bold uppercase tracking-wider",
+                    isActive
+                      ? "text-white"
+                      : "text-white/60 hover:text-white"
                   )}>
                     {link.name}
                   </span>
-                  
+
                   {/* Decorative line below */}
-                  <div className={cn(
-                    "h-1 bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full transition-all duration-500 ease-out",
-                    isActive ? "w-24 opacity-100" : "w-0 opacity-0 group-hover:w-16 group-hover:opacity-100"
-                  )} />
+                  {isActive && (
+                    <div className="h-0.5 w-16 bg-[#a78bfa] rounded-full mt-1.5" />
+                  )}
                 </div>
               </button>
             );
           })}
         </div>
 
-        {/* Social Links or Footer info in menu */}
-        <div className="absolute bottom-12 flex flex-col items-center gap-4 opacity-50">
-          <div className="h-px w-24 bg-white/20 mb-2"></div>
-          <p className="text-[10px] text-white tracking-[0.3em] font-medium uppercase">
-            Bappy Portfolio 2026
-          </p>
-        </div>
+        {/* Close Button Inside Overlay (Bottom Positioned) */}
+        <button
+          onClick={closeMobileMenu}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all border border-white/15 cursor-pointer z-30 shadow-[0_0_20px_rgba(0,0,0,0.5)] group"
+          aria-label="Close menu"
+        >
+          <X size={26} className="text-white" />
+        </button>
       </div>
     </>
   );

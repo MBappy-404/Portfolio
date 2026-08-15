@@ -1,9 +1,10 @@
 "use client";
+
 import React, { useRef, useLayoutEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Sparkles, MoveRight } from "lucide-react";
 import { Orbitron, Inter } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -25,67 +26,178 @@ if (typeof window !== "undefined") {
 }
 
 const Projects = () => {
-  const containerRef = useRef(null);
-  const headerRef = useRef(null);
+  const containerRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { data: projects, isLoading } = useAllProjectsQuery([]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = e.currentTarget;
+    const image = card.querySelector(".project-image") as HTMLElement;
+    if (!image) return;
+
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    const xPercent = (x / rect.width - 0.5) * 100;
+    const yPercent = (y / rect.height - 0.5) * 100;
+
+    const moveX = (xPercent / 50) * 12;
+    const moveY = (yPercent / 50) * 12;
+
+    gsap.to(image, {
+      x: moveX,
+      y: moveY,
+      scale: 1.12,
+      duration: 0.5,
+      ease: "power2.out",
+    });
+  };
+
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = e.currentTarget;
+    const image = card.querySelector(".project-image") as HTMLElement;
+    if (!image) return;
+
+    gsap.to(image, {
+      x: 0,
+      y: 0,
+      scale: 1.0,
+      duration: 0.8,
+      ease: "power2.out",
+    });
+  };
 
   useLayoutEffect(() => {
     if (isLoading || !projects?.data || projects.data.length === 0) return;
 
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 150);
+
     const ctx = gsap.context(() => {
-      // Header Animation
-      gsap.from(headerRef.current, {
-        y: 50,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 80%",
-        },
+      // 1. Header Smooth Entrance
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: headerRef.current,
+              start: "top 85%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      }
+
+      const projectItems = gsap.utils.toArray(".project-item-wrapper");
+      const mm = gsap.matchMedia();
+
+      // Mobile setup
+      mm.add("(max-width: 767px)", () => {
+        projectItems.forEach((item: any) => {
+          const imageContainer = item.querySelector(".project-image-container");
+          if (imageContainer) {
+            gsap.fromTo(
+              imageContainer,
+              { clipPath: "inset(0% 12% 0% 12% round 32px)" },
+              {
+                clipPath: "inset(0% 0% 0% 0% round 32px)",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: item,
+                  start: "top bottom",
+                  end: "top 75%",
+                  scrub: 0.5,
+                },
+              }
+            );
+          }
+        });
       });
 
-      // Project Items Animation
-      const projectItems = gsap.utils.toArray(".project-item-wrapper");
+      // Desktop setup
+      mm.add("(min-width: 768px)", () => {
+        projectItems.forEach((item: any, i: number) => {
+          const imageContainer = item.querySelector(".project-image-container");
+          if (imageContainer) {
+            const isLeft = i % 2 === 0;
+            gsap.fromTo(
+              imageContainer,
+              {
+                clipPath: isLeft
+                  ? "inset(0% 0% 0% 24% round 32px)"
+                  : "inset(0% 24% 0% 0% round 32px)",
+              },
+              {
+                clipPath: "inset(0% 0% 0% 0% round 32px)",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: item,
+                  start: "top bottom",
+                  end: "top 75%",
+                  scrub: 0.5,
+                },
+              }
+            );
+          }
+        });
+      });
 
+      // Common animations
       projectItems.forEach((item: any) => {
         const image = item.querySelector(".project-image");
-        const textContent = item.querySelectorAll(".reveal-text");
 
-        // Scroll Zoom Animation
+        // 1. Card Fade In & Slide Up
         gsap.fromTo(
-          image,
-          { scale: 1.3 },
+          item,
           {
-            scale: 1,
-            ease: "none",
+            opacity: 0,
+            y: 80,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1.2,
+            ease: "power4.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 85%",
-              end: "top 35%", // আগে ছিল 55% → এখন slow হবে
-              scrub: 0.8, // smooth + controlled
+              start: "top 95%",
+              toggleActions: "play none none reverse",
             },
-          },
+          }
         );
 
-        // Text Animation
-        gsap.from(textContent, {
-          y: 40,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: item,
-            start: "top 75%",
-            toggleActions: "play none none reverse",
-          },
-        });
+        // 2. Image Scale Down (Zoom Out)
+        if (image) {
+          gsap.fromTo(
+            image,
+            { scale: 1.15 },
+            {
+              scale: 1.0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: item,
+                start: "top bottom",
+                end: "top 75%",
+                scrub: 0.5,
+              },
+            }
+          );
+        }
       });
     }, containerRef);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      clearTimeout(timer);
+    };
   }, [projects, isLoading]);
 
   if (isLoading) return null;
@@ -94,188 +206,130 @@ const Projects = () => {
     <section
       id="projects"
       ref={containerRef}
-      className={`w-full py-24 md:py-40 px-2 md:px-8 relative overflow-visible transition-colors duration-300 ${orbitron.className} ${inter.variable}`}
+      className={`w-full py-28 md:py-40 px-4 sm:px-8 md:px-12 lg:px-16 2xl:px-20 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${orbitron.variable} ${inter.variable}`}
       style={{ backgroundColor: "var(--page-bg)" }}
     >
       <style jsx global>{`
         :root {
-          --page-bg: #e5e7eb;
+          --page-bg: #ffffff;
           --card-bg: #050505;
-          --curve-size: 40px; /* কার্ভ সাইজ */
+          --curve-size: 40px;
         }
         .dark {
           --page-bg: #020617;
           --card-bg: #050505;
         }
-        .font-inter {
-          font-family: var(--font-inter), sans-serif;
+        .initial-clip-left {
+          clip-path: inset(0% 12% 0% 12% round 32px);
+        }
+        .initial-clip-right {
+          clip-path: inset(0% 12% 0% 12% round 32px);
+        }
+        @media (min-width: 768px) {
+          .initial-clip-left {
+            clip-path: inset(0% 0% 0% 24% round 32px);
+          }
+          .initial-clip-right {
+            clip-path: inset(0% 24% 0% 0% round 32px);
+          }
         }
       `}</style>
 
-      <div className="container mx-auto  relative z-10">
-        {/* HEADER */}
+      {/* Ambient background glow orbs */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
+        <div className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full bg-[#6c2bd9]/10 dark:bg-[#6c2bd9]/5 blur-[130px]" />
+        <div className="absolute top-20 -left-20 w-[600px] h-[600px] rounded-full bg-[#4f46e5]/8 dark:bg-[#4f46e5]/4 blur-[110px]" />
+        <div className="absolute bottom-40 left-1/3 w-[500px] h-[500px] rounded-full bg-[#9f5cff]/5 dark:bg-[#9f5cff]/3 blur-[120px]" />
+      </div>
+
+      <div className="w-full max-w-[1850px] 2xl:max-w-[1920px] mx-auto relative z-10">
+        {/* SECTION HEADER */}
         <div
           ref={headerRef}
-          className="mb-24 md:mb-32 flex flex-col items-center text-center"
+          className="mb-20 flex flex-col gap-2 items-center text-center px-4 md:px-0 opacity-0"
         >
-          <div className="inline-flex items-center gap-2 mb-4">
-            <Sparkles size={16} className="text-purple-500 animate-pulse" />
-            <span className="text-sm font-bold tracking-[0.3em] text-gray-500 dark:text-gray-400 uppercase font-orbitron">
-              Portfolio
-            </span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-orbitron mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+            <span>Featured Case Studies</span>
           </div>
-          <h2 className="text-5xl md:text-7xl font-black text-gray-900 dark:text-white uppercase tracking-tighter leading-[0.9]">
-            Selected <br className="hidden md:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-blue-500">
-              Works.
-            </span>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 dark:text-white font-orbitron tracking-tight">
+            Selected Works
           </h2>
+          <div className="w-20 h-1 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full mt-4" />
+          <p className="text-gray-600 dark:text-zinc-400 font-sans text-sm md:text-base max-w-xl mt-3 leading-relaxed">
+            Handcrafted digital experiences, scalable full-stack platforms, and
+            award-winning interactive interfaces.
+          </p>
         </div>
 
-        {/* PROJECTS GRID */}
-        <div className="flex flex-col gap-32 md:gap-40">
+        {/* PROJECTS 2-COLUMN GRID (Matching Project Page Design & Animation) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12 gap-y-16 md:gap-y-24 pb-20">
           {projects?.data?.slice(0, 4).map((project: any, index: number) => {
-            const isImageLeft = index % 2 === 0;
-
             return (
               <div
                 key={project._id}
-                className="project-item-wrapper grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center"
+                className="project-item-wrapper flex flex-col group cursor-pointer"
+                onClick={() => router.push(`/projects/${project._id}`)}
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
               >
-                {/* --- IMAGE AREA --- */}
+                {/* === IMAGE SECTION === */}
                 <div
-                  className={`w-full relative order-1 ${isImageLeft ? "lg:col-span-7 lg:order-1" : "lg:col-span-7 lg:order-2"}`}
+                  className={`project-image-container relative w-full aspect-[16/10] bg-[var(--card-bg)] overflow-hidden ${
+                    index % 2 === 0 ? "initial-clip-left" : "initial-clip-right"
+                  }`}
                 >
-                  {/* MASTER WRAPPER (Relative, No Overflow Hidden) */}
-                  <div
-                    className="relative w-full group cursor-pointer"
-                    onClick={() => router.push(`/projects/${project._id}`)}
-                  >
-                    {/* 1. IMAGE CONTAINER (Rounded, Overflow Hidden) */}
-                    <div className="relative w-full h-[300px] md:h-[450px] bg-[var(--card-bg)] rounded-[40px]  overflow-hidden z-10">
-                      <Image
-                        src={project.projectImage || "/placeholder.svg"}
-                        alt={project.projectName}
-                        fill
-                        className="project-image object-cover object-center will-change-transform"
-                      />
-                      <div className="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-colors duration-500" />
-                    </div>
-
-                    {/* 2. THE HANGING TAB (Absolute, Outside Image Container) */}
-                    {project.liveProjectLink && (
-                      <div
-                        className="absolute left-1/2 -translate-x-1/2 z-30 w-[200px] md:w-[280px] rotate-180 -translate-y-[60px] flex justify-center"
-                        style={{
-                          top: "100%",
-                          height: "var(--tab-height)",
-                        }}
-                      >
-                        {/* Button Background is WHITE */}
-                        <Link
-                          href={project.liveProjectLink}
-                          target="_blank"
-                          className="w-full h-full bg-[#e5e7eb] flex items-center justify-center rounded-b-3xl relative group cursor-pointer shadow-[0_10px_40px_-10px_rgba(255,255,255,0.2)]"
-                        >
-                          {/* Left Connector (Gradient to WHITE) */}
-                          <div
-                            className="absolute top-0 -left-[40px] w-[40px] h-[40px]"
-                            style={{
-                              backgroundImage: `radial-gradient(circle at 0 100%, transparent 40px, #e2e4e8 40.5px)`,
-                            }}
-                          />
-
-                          {/* Right Connector (Gradient to WHITE) */}
-                          <div
-                            className="absolute top-0 -right-[40px] w-[40px] h-[40px]"
-                            style={{
-                              backgroundImage: `radial-gradient(circle at 100% 100%, transparent 40px, #e2e4e8 40.5px)`,
-                            }}
-                          />
-
-                          {/* Icon Circle */}
-                          <div className="bg-black/10 p-2 mr-2 -rotate-180 rounded-full group-hover:bg-purple-600 group-hover:text-white text-black transition-all duration-300">
-                            <ArrowRight className="group-hover:-rotate-45 w-4 h-4 md:w-5 md:h-5 transition-transform duration-300" />
-                          </div>
-
-                          {/* TEXT is BLACK */}
-                          <span className="text-black font-extrabold tracking-widest text-xs md:text-base uppercase group-hover:text-purple-600 transition-colors mr-3 -rotate-180">
-                            Live Preview
-                          </span>
-                        </Link>
-                      </div>
-                    )}
-                  </div>
+                  <Image
+                    src={project.projectImage || "/placeholder.svg"}
+                    alt={project.projectName}
+                    fill
+                    className="project-image object-cover object-top"
+                    style={{ transform: "scale(1.15)" }}
+                    priority={index < 2}
+                  />
+                  {/* Dark Overlay on Hover */}
+                  <div className="absolute inset-0 bg-black/5 group-hover:bg-black/20 transition-colors duration-500" />
                 </div>
 
-                {/* --- TEXT AREA --- */}
-                <div
-                  className={`flex flex-col justify-center order-2 ${isImageLeft ? "lg:col-span-5 lg:order-2 lg:text-left lg:items-start" : "lg:col-span-5 lg:order-1 lg:text-right lg:items-end"}`}
-                >
-                  <div className="reveal-text mb-4">
-                    <span className="text-purple-500 font-orbitron font-bold text-sm tracking-[0.2em]">
-                      0{index + 1}
+                {/* === TEXT CONTENT SECTION === */}
+                <div className="mt-6 flex flex-col items-start text-left">
+                  {/* Category / Metadata */}
+                  <span className="reveal-text text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2 font-orbitron">
+                    {project.category
+                      ? project.category
+                          .toUpperCase()
+                          .replace(/\s*&\s*/g, " • ")
+                          .split(/\s+/)
+                          .join(" • ")
+                      : "WEB • DESIGN • DEVELOPMENT • 3D"}
+                  </span>
+
+                  {/* Title */}
+                  <h3 className="reveal-text text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900 dark:text-white uppercase tracking-tighter leading-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-orbitron flex items-center mt-3">
+                    <span className="inline-flex items-center justify-center transition-all duration-300 ease-out overflow-hidden w-8 opacity-100 translate-x-0 mr-2 lg:w-0 lg:opacity-0 lg:-translate-x-3 lg:mr-0 lg:group-hover:w-8 lg:group-hover:opacity-100 lg:group-hover:translate-x-0 lg:group-hover:mr-2">
+                      <MoveRight className="text-purple-500 dark:text-purple-400 flex-shrink-0 w-6 h-6 md:w-7 md:h-7" />
                     </span>
-                  </div>
-
-                  <h3 className="reveal-text text-3xl md:text-5xl font-black text-gray-900 dark:text-white uppercase tracking-tight mb-6">
-                    {project.projectName}
+                    <span>{project.projectName}</span>
                   </h3>
-
-                  <p className="reveal-text font-inter text-gray-600 dark:text-gray-400 text-base md:text-lg leading-relaxed mb-8 max-w-md">
-                    {project.projectDescription
-                      ? project.projectDescription.slice(0, 120) + "..."
-                      : "A premium digital experience focusing on performance and modern aesthetics."}
-                  </p>
-
-                  <div
-                    className={`reveal-text flex flex-wrap gap-2 mb-8 ${isImageLeft ? "lg:justify-start" : "lg:justify-end"}`}
-                  >
-                    {project.technologies
-                      ?.slice(0, 3)
-                      .map((tech: string, i: number) => (
-                        <span
-                          key={i}
-                          className="px-4 py-2 bg-gray-200 dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                  </div>
-
-                  <div className="reveal-text">
-                    <Link
-                      href={`/projects/${project._id}`}
-                      className="group inline-flex items-center gap-2 text-gray-900 dark:text-white font-bold uppercase tracking-widest border-b-2 border-transparent hover:border-purple-500 transition-all pb-1"
-                    >
-                      View Details{" "}
-                      <ArrowUpRight
-                        size={18}
-                        className="group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform"
-                      />
-                    </Link>
-                  </div>
                 </div>
               </div>
             );
           })}
         </div>
 
-        {/* VIEW ALL BUTTON */}
-        {projects?.data?.length > 4 && (
-          <div className="flex justify-center mt-40">
-            <Link
-              href="/projects"
-              className="group relative px-10 py-4 bg-transparent border-2 border-gray-900 dark:border-white text-gray-900 dark:text-white rounded-full font-black tracking-[0.2em] uppercase hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-500 flex items-center gap-3"
-            >
-              All Projects{" "}
-              <ArrowUpRight
-                size={20}
-                className="group-hover:rotate-45 transition-transform"
-              />
-            </Link>
-          </div>
-        )}
+        {/* VIEW ALL PROJECTS BUTTON */}
+        <div className="flex justify-center mt-6 md:mt-10">
+          <Link
+            href="/projects"
+            className="group relative px-8 py-3 rounded-full border border-purple-500/60 hover:border-purple-400 bg-purple-500/10 hover:bg-purple-600 text-purple-600 dark:text-purple-300 hover:text-white dark:hover:text-white font-orbitron font-bold text-xs tracking-[0.15em] uppercase transition-all duration-300 flex items-center gap-2.5 cursor-pointer active:scale-95"
+          >
+            <span>View All Projects</span>
+            <ArrowUpRight
+              size={16}
+              className="group-hover:rotate-45 transition-transform duration-300"
+            />
+          </Link>
+        </div>
       </div>
     </section>
   );

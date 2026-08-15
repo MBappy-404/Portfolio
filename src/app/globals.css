@@ -121,15 +121,17 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     scroll-behavior: smooth;
   }
 }
 
- 
+
 /* Global body font */
 body {
   font-family: "Inter", sans-serif;
@@ -156,7 +158,7 @@ body {
 }
 
 .blog-content p {
-  @apply text-base md:text-lg  leading-relaxed mb-4;
+  @apply text-base md:text-lg leading-relaxed mb-4;
 }
 
 .blog-content ul {
@@ -195,9 +197,9 @@ body {
   @apply border-l-4 border-gray-400 dark:border-gray-600 pl-4 italic text-gray-600 dark:text-gray-400 my-6;
 }
 
- 
 
- /* globals.css বা আপনার global CSS file এ */
+
+/* globals.css বা আপনার global CSS file এ */
 /* .card-inner {
   border-radius: 1.25rem;
   border-bottom-right-radius: 0;

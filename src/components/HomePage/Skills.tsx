@@ -99,7 +99,7 @@ const Skills = () => {
 
   return (
     <div>
-      <section id="skills" className="py-32 relative bg-muted/10">
+      <section id="skills" className="py-48 md:py-60 relative bg-[#020617] text-white">
         <div className="absolute inset-0 overflow-hidden">
           <motion.div
             style={{ y: springY3 }}
@@ -238,9 +238,9 @@ const Skills = () => {
             </motion.div> */}
 
             <motion.div className="col-span-1">
-              <GlassmorphicCard className="h-full p-8 flex items-center justify-center">
+              <GlassmorphicCard className="h-full p-8 flex items-center justify-center bg-slate-950/40 border-slate-800/80 text-white backdrop-blur-md">
                 <div className="w-full h-full flex flex-col items-center justify-center">
-                  <h3 className="text-xl font-bold mb-8 text-center">
+                  <h3 className="text-xl font-bold mb-8 text-center text-white">
                     Frontend Development
                   </h3>
                   <NexusOrb icons={frontendIcons} centerIcon={frontendCenter} />
@@ -248,9 +248,9 @@ const Skills = () => {
               </GlassmorphicCard>
             </motion.div>
             <motion.div className="col-span-1">
-              <GlassmorphicCard className="h-full p-8 flex items-center justify-center">
+              <GlassmorphicCard className="h-full p-8 flex items-center justify-center bg-slate-950/40 border-slate-800/80 text-white backdrop-blur-md">
                 <div className="w-full h-full flex flex-col items-center justify-center">
-                  <h3 className="text-xl font-bold mb-8 text-center">
+                  <h3 className="text-xl font-bold mb-8 text-center text-white">
                     Backend Development
                   </h3>
                   <NexusOrb icons={backendIcons} centerIcon={backendCenter} />
@@ -258,10 +258,10 @@ const Skills = () => {
               </GlassmorphicCard>
             </motion.div>
             <motion.div className="col-span-1">
-              <GlassmorphicCard className="h-full p-8 flex items-center justify-center">
+              <GlassmorphicCard className="h-full p-8 flex items-center justify-center bg-slate-950/40 border-slate-800/80 text-white backdrop-blur-md">
                 <div className="w-full h-full flex flex-col items-center justify-center">
-                  <h3 className="text-xl font-bold mb-8 text-center">
-                   Tools
+                  <h3 className="text-xl font-bold mb-8 text-center text-white">
+                    Tools
                   </h3>
                   <NexusOrb icons={toolsIcons} centerIcon={toolsCenter} />
                 </div>

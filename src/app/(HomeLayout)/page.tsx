@@ -18,21 +18,17 @@ import {
 import MarqueSkills from "@/components/HomePage/MarqueSkills";
 import MaskScroll from "@/components/HomePage/test/MaskScroll";
 import OverView from "@/components/HomePage/test/Overview";
+import ClientsReview from "@/components/HomePage/ClientsReview";
 
 export default function Home() {
   const [scrollReady, setScrollReady] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      const LocomotiveScroll = (await import("locomotive-scroll")).default;
-      const locomotiveScroll = new LocomotiveScroll();
-
-      setTimeout(() => {
-        setScrollReady(true);
-        document.body.style.cursor = "default";
-        window.scrollTo(0, 0);
-      }, 500); // Shorter delay now that we have a global preloader
-    })();
+    setTimeout(() => {
+      setScrollReady(true);
+      document.body.style.cursor = "default";
+      window.scrollTo(0, 0);
+    }, 500); // Shorter delay now that we have a global preloader
   }, []);
 
   return (
@@ -57,7 +53,8 @@ export default function Home() {
         {/* <Skills /> */}
         <OverView />
         <Projects />
-        {/* <PricingSection /> */}
+        <ClientsReview />
+        <PricingSection />
         <Contact />
       </motion.div>
     </div>
