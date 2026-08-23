@@ -25,6 +25,7 @@ export default function NumericalPreloader({
     const loader2Ref = useRef<HTMLDivElement>(null);
     const loaderContainerRef = useRef<HTMLDivElement>(null);
     const loadingScreenRef = useRef<HTMLDivElement>(null);
+    const loadingLabelRef = useRef<HTMLDivElement>(null);
 
     // Store callbacks in refs so they don't trigger useEffect re-runs
     const onRevealRef = useRef(onReveal);
@@ -69,7 +70,7 @@ export default function NumericalPreloader({
             if (numElements.length === 0) return;
             const numHeight = (numElements[0] as HTMLElement).clientHeight || 100;
             const totalDistance = (numElements.length - 1) * numHeight;
-            tl.to(counter, { y: -totalDistance, duration, ease: "power2.inOut" }, delay);
+            tl.to(counter, { y: -totalDistance, duration, ease: "power2.inOut", force3D: true }, delay);
         };
 
         // ============================================================
@@ -78,59 +79,65 @@ export default function NumericalPreloader({
         if (mode === "exit") {
             // Start state: screen transparent, L-shape huge and invisible
             tl.set(loadingScreenRef.current, { opacity: 0, pointerEvents: "auto" });
-            tl.set(loaderContainerRef.current, { background: "none", scale: 100, rotate: 30, x: 3000, y: 1200 });
-            tl.set(loader1Ref.current, { boxShadow: "none", opacity: 0, rotate: 90, y: -30, x: 0 });
-            tl.set(loader2Ref.current, { boxShadow: "none", opacity: 0, rotate: 0, x: -45, y: 45 });
+            tl.set(loaderContainerRef.current, { background: "none", scale: 180, rotate: 30, x: 4500, y: 1800, force3D: true });
+            tl.set(loader1Ref.current, { boxShadow: "none", opacity: 0, rotate: 90, y: -23, x: 0, force3D: true });
+            tl.set(loader2Ref.current, { boxShadow: "none", opacity: 0, rotate: 0, x: -35, y: 35, force3D: true });
 
-            // Fade in the black screen
+            // Fade in the black screen smoothly
             tl.to(loadingScreenRef.current, {
-                opacity: 1, duration: 0.6, ease: "power2.inOut",
+                opacity: 1, duration: 0.5, ease: "power2.inOut",
             }, 0);
 
             // Zoom the L-shape IN from huge to normal
             tl.to(loaderContainerRef.current, {
                 scale: 1, rotate: 0, x: 0, y: 0,
-                duration: 1.0, ease: "expo.inOut",
+                duration: 0.75, ease: "expo.inOut",
+                force3D: true,
             }, 0);
 
             // Fade in the bars
             tl.to([loader1Ref.current, loader2Ref.current], {
-                opacity: 1, duration: 0.8, ease: "expo.out",
-            }, 0.2);
+                opacity: 1, duration: 0.6, ease: "power2.out",
+            }, 0.05);
         }
 
         // ============================================================
-        // MODE: FULL (Initial 0-100% counter + L-shape + zoom out)
+        // MODE: FULL (Initial Website Load: 0-100% -> L-Shape Forms -> Deep 3D Zoom Out)
         // ============================================================
         else if (mode === "full") {
-            // Counter animations
+            // 1. Counter animations (0% -> 100%)
             animateCounter(counter3, 3.5, 0);
             animateCounter(counter2Ref.current, 4, 0);
             animateCounter(counter1Ref.current, 1.2, 2.8);
 
-            // Loader fill
-            tl.fromTo(loader1Ref.current, { width: 0 }, { width: 120, duration: 4, ease: "expo.inOut" }, 0);
-            tl.fromTo(loader2Ref.current, { width: 0 }, { width: 60, duration: 4, ease: "expo.inOut" }, 0);
+            // Loader bar fills (Compact 140px total: 92px + 48px)
+            tl.fromTo(loader1Ref.current, { width: 0 }, { width: 92, duration: 4, ease: "expo.inOut", force3D: true }, 0);
+            tl.fromTo(loader2Ref.current, { width: 0 }, { width: 48, duration: 4, ease: "expo.inOut", force3D: true }, 0);
 
-            // Remove digits
-            tl.to(".digit-anim", { top: "-120px", stagger: { amount: 0.2 }, duration: 0.8, ease: "expo.inOut" }, 4);
+            // 2. Remove digits and "Loading" text at 4.0s
+            tl.to(".digit-anim", { top: "-120px", stagger: { amount: 0.2 }, duration: 0.8, ease: "expo.inOut", force3D: true }, 4);
+            if (loadingLabelRef.current) {
+                tl.to(loadingLabelRef.current, { opacity: 0, duration: 0.4, ease: "power2.out" }, 4);
+            }
             tl.set(loaderContainerRef.current, { background: "none" }, 3.95);
             tl.set([loader1Ref.current, loader2Ref.current], { boxShadow: "none" }, 3.95);
 
-            // L-shape formation (mathematically centered on X/Y axis)
-            tl.to(loader1Ref.current, { rotate: 90, y: -30, x: 0, duration: 0.5, ease: "power4.out" }, 4);
-            tl.to(loader2Ref.current, { x: -45, y: 45, duration: 0.5, ease: "power4.out" }, 4);
-            // Start rotation immediately with formation for a fluid feel (30 deg)
-            tl.to(loaderContainerRef.current, { rotate: 30, duration: 1.6, ease: "expo.inOut" }, 4);
+            // 3. Compact L-shape forms cleanly
+            tl.to(loader1Ref.current, { rotate: 90, y: -23, x: 0, duration: 0.5, ease: "power4.out", force3D: true }, 4);
+            tl.to(loader2Ref.current, { x: -35, y: 35, duration: 0.5, ease: "power4.out", force3D: true }, 4);
 
-            // Zoom expansion (reveal content)
+            // 4. Fluid 30 deg rotation starts immediately with formation
+            tl.to(loaderContainerRef.current, { rotate: 30, duration: 1.5, ease: "expo.inOut", force3D: true }, 4);
+
+            // 5. L-shape zooms deep through the camera to completely cover 100% of full screen
             tl.to(loaderContainerRef.current, {
-                scale: 100, x: 3000, y: 1200,
+                scale: 180, x: 4500, y: 1800,
                 duration: 1.2, ease: "expo.inOut",
+                force3D: true,
                 onStart: () => { if (onRevealRef.current) onRevealRef.current(); },
             }, 4.4);
 
-            // Fade out screen
+            // 6. Screen fades to transparent
             tl.to(loadingScreenRef.current, {
                 opacity: 0, duration: 0.8, ease: "power2.inOut",
                 onStart: () => {
@@ -141,35 +148,35 @@ export default function NumericalPreloader({
         }
 
         // ============================================================
-        // MODE: TRANSITION (Entrance - L-shape already formed, zoom out)
+        // MODE: TRANSITION (Page Entrance: Pure smooth L-shape 3D Zoom Out)
         // ============================================================
         else if (mode === "transition") {
-            // No snap/glitch! Using the smaller L-shape already formed during EXIT.
             tl.set(loadingScreenRef.current, { opacity: 1, pointerEvents: "auto" });
-            tl.set(loaderContainerRef.current, { background: "none", opacity: 1, scale: 1, rotate: 0, x: 0, y: 0 });
+            tl.set(loaderContainerRef.current, { background: "none", opacity: 1, scale: 1, rotate: 0, x: 0, y: 0, force3D: true });
 
-            // Bars stay in their smaller L-shape position (mathematically centered)
-            tl.set(loader1Ref.current, { width: 120, height: 30, rotate: 90, y: -30, x: 0, opacity: 1, boxShadow: "none" });
-            tl.set(loader2Ref.current, { width: 60, height: 30, rotate: 0, x: -45, y: 45, opacity: 1, boxShadow: "none" });
+            // Bars strictly in compact L-shape position
+            tl.set(loader1Ref.current, { width: 92, height: 24, rotate: 90, y: -23, x: 0, opacity: 1, boxShadow: "none", force3D: true });
+            tl.set(loader2Ref.current, { width: 48, height: 24, rotate: 0, x: -35, y: 35, opacity: 1, boxShadow: "none", force3D: true });
 
-            // Start rotation immediately for a fluid feel (30 deg)
-            tl.to(loaderContainerRef.current, { rotate: 30, duration: 1.6, ease: "expo.inOut" }, 0);
+            // 1. Fluid 30 deg rotation
+            tl.to(loaderContainerRef.current, { rotate: 30, duration: 1.1, ease: "expo.inOut", force3D: true }, 0);
 
-            // Smooth zoom expansion to reveal content (Delayed to create pre-zoom tilt)
+            // 2. Deep zoom expansion to reveal new page content (100% full screen cover)
             tl.to(loaderContainerRef.current, {
-                scale: 100, x: 3000, y: 1200,
-                duration: 1.2, ease: "expo.inOut",
+                scale: 180, x: 4500, y: 1800,
+                duration: 1.05, ease: "expo.inOut",
+                force3D: true,
                 onStart: () => { if (onRevealRef.current) onRevealRef.current(); },
-            }, 0.4);
+            }, 0.25);
 
-            // Fade out screen with a nice overlap
+            // 3. Fade out screen
             tl.to(loadingScreenRef.current, {
-                opacity: 0, duration: 0.8, ease: "power2.inOut",
+                opacity: 0, duration: 0.7, ease: "power2.inOut",
                 onStart: () => {
                     if (loadingScreenRef.current)
                         loadingScreenRef.current.style.pointerEvents = "none";
                 },
-            }, 0.8); // Starts midway through zoom for a smooth reveal
+            }, 0.55);
         }
 
         return () => {
@@ -180,21 +187,31 @@ export default function NumericalPreloader({
     return (
         <div
             ref={loadingScreenRef}
-            className="fixed inset-0 z-[200000] flex items-center justify-center bg-black text-white overflow-hidden pointer-events-auto"
+            className="fixed inset-0 z-[200000] flex items-center justify-center bg-black text-white overflow-hidden pointer-events-auto select-none font-sans will-change-[opacity]"
         >
             <div
                 ref={loaderContainerRef}
-                className="absolute top-1/2 left-1/2 w-[180px] h-[30px] -translate-x-1/2 -translate-y-1/2 flex items-center bg-neutral-800"
+                className={`absolute top-1/2 left-1/2 w-[140px] h-[24px] -translate-x-1/2 -translate-y-1/2 flex items-center ${mode === "full" ? "bg-neutral-800" : "bg-transparent"} transform-gpu will-change-transform [backface-visibility:hidden]`}
             >
                 <div
                     ref={loader1Ref}
-                    className="relative bg-white w-[120px] h-[30px] origin-center shadow-lg"
+                    className="relative bg-white w-[92px] h-[24px] origin-center shadow-lg transform-gpu will-change-transform [backface-visibility:hidden]"
                 />
                 <div
                     ref={loader2Ref}
-                    className="relative bg-white w-[60px] h-[30px] origin-center shadow-lg"
+                    className="relative bg-white w-[48px] h-[24px] origin-center shadow-lg transform-gpu will-change-transform [backface-visibility:hidden]"
                 />
             </div>
+
+            {/* "Loading" text beneath the loading bar on initial full load */}
+            {mode === "full" && (
+                <div
+                    ref={loadingLabelRef}
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 translate-y-[30px] text-white/90 text-xs sm:text-sm font-medium tracking-[0.25em] uppercase select-none pointer-events-none will-change-transform drop-shadow-[0_0_12px_rgba(255,255,255,0.6)]"
+                >
+                    Loading
+                </div>
+            )}
 
             {mode === "full" && (
                 <div

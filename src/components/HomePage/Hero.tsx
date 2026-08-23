@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import heroMe from "../../../public/heroBappy.png";
+import { CanvasHeroVideo } from "./CanvasHeroVideo";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "../theme-toggle";
@@ -192,7 +193,7 @@ const HeroSection = () => {
     <section
       ref={containerRef}
       id="hero-section-container"
-      className={`w-full min-h-screen flex items-center justify-center px-1 md:px-8 py-20 md:py-30 lg:p-8 relative overflow-hidden transition-colors duration-300 ${orbitron.className}`}
+      className={`w-full min-h-screen flex items-center justify-center px-2 md:px-8 py-20 md:py-30 lg:p-8 relative overflow-hidden transition-colors duration-300 ${orbitron.className}`}
       style={
         {
           backgroundColor: "var(--page-bg)",
@@ -396,7 +397,7 @@ const HeroSection = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 w-full h-full">
             {/* --- LEFT CONTENT --- */}
             {/* Spans 7 columns */}
-            <div className="lg:col-span-7 flex flex-col justify-center px-4 md:px-8 lg:px-12 py-4 lg:py-0 relative z-10 order-2 lg:order-1 h-full">
+            <div className="lg:col-span-7 flex flex-col justify-center px-2 sm:px-6 md:px-8 lg:px-12 py-4 lg:py-0 relative z-10 order-2 lg:order-1 h-full">
               <div className="space-y-6 md:space-y-8">
                 {/* 1. Badge with Rotating Conic Gradient Border Shine */}
                 <a
@@ -476,13 +477,19 @@ const HeroSection = () => {
               <div className="absolute w-[180px] h-[180px] md:w-[260px] md:h-[260px] rounded-full border-[3px] border-blue-500/40 z-0 ring-animate-2 pointer-events-none" />
               <div className="absolute w-[120px] h-[120px] md:w-[180px] md:h-[180px] rounded-full border-2 border-purple-500/30 z-0 ring-animate-3 pointer-events-none" />
 
-              {/* Full Cover Image */}
-              <Image
-                src={heroMe}
-                alt="Bappy"
-                fill
-                className="object-cover object-top z-10 pointer-events-none select-none"
-                priority
+              {/* Normal Speed Smooth Hardware-Accelerated Video */}
+              <video
+                src="/hero-clean.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                className="w-full h-full object-cover object-top lg:-translate-y-6 2xl:-translate-y-8 z-10 pointer-events-none select-none transform-gpu"
+                style={{
+                  willChange: "transform",
+                  transform: "translateZ(0)",
+                }}
               />
 
               {/* 1. Nebula Glow */}

@@ -109,12 +109,13 @@ const Projects = () => {
               { clipPath: "inset(0% 12% 0% 12% round 32px)" },
               {
                 clipPath: "inset(0% 0% 0% 0% round 32px)",
-                ease: "none",
+                duration: 0.9,
+                ease: "power3.out",
                 scrollTrigger: {
                   trigger: item,
-                  start: "top bottom",
-                  end: "top 75%",
-                  scrub: 0.5,
+                  start: "top 85%",
+                  toggleActions: "play none none none",
+                  once: true,
                 },
               }
             );
@@ -137,12 +138,13 @@ const Projects = () => {
               },
               {
                 clipPath: "inset(0% 0% 0% 0% round 32px)",
-                ease: "none",
+                duration: 0.9,
+                ease: "power3.out",
                 scrollTrigger: {
                   trigger: item,
-                  start: "top bottom",
-                  end: "top 75%",
-                  scrub: 0.5,
+                  start: "top 85%",
+                  toggleActions: "play none none none",
+                  once: true,
                 },
               }
             );
@@ -159,17 +161,18 @@ const Projects = () => {
           item,
           {
             opacity: 0,
-            y: 80,
+            y: 60,
           },
           {
             opacity: 1,
             y: 0,
-            duration: 1.2,
-            ease: "power4.out",
+            duration: 0.9,
+            ease: "power3.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 95%",
-              toggleActions: "play none none reverse",
+              start: "top 90%",
+              toggleActions: "play none none none",
+              once: true,
             },
           }
         );
@@ -181,12 +184,13 @@ const Projects = () => {
             { scale: 1.15 },
             {
               scale: 1.0,
-              ease: "none",
+              duration: 0.9,
+              ease: "power3.out",
               scrollTrigger: {
                 trigger: item,
-                start: "top bottom",
-                end: "top 75%",
-                scrub: 0.5,
+                start: "top 85%",
+                toggleActions: "play none none none",
+                once: true,
               },
             }
           );
@@ -206,7 +210,7 @@ const Projects = () => {
     <section
       id="projects"
       ref={containerRef}
-      className={`w-full py-28 md:py-40 px-4 sm:px-8 md:px-12 lg:px-16 2xl:px-20 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${orbitron.variable} ${inter.variable}`}
+      className={`w-full py-28 md:py-40 px-2 sm:px-8 md:px-12 lg:px-16 2xl:px-20 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${orbitron.variable} ${inter.variable}`}
       style={{ backgroundColor: "var(--page-bg)" }}
     >
       <style jsx global>{`
@@ -246,7 +250,7 @@ const Projects = () => {
         {/* SECTION HEADER */}
         <div
           ref={headerRef}
-          className="mb-20 flex flex-col gap-2 items-center text-center px-4 md:px-0 opacity-0"
+          className="mb-20 flex flex-col gap-2 items-center text-center px-2 md:px-0 opacity-0"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-orbitron mb-2">
             <Sparkles className="w-3.5 h-3.5 text-purple-500" />
@@ -275,9 +279,8 @@ const Projects = () => {
               >
                 {/* === IMAGE SECTION === */}
                 <div
-                  className={`project-image-container relative w-full aspect-[16/10] bg-[var(--card-bg)] overflow-hidden ${
-                    index % 2 === 0 ? "initial-clip-left" : "initial-clip-right"
-                  }`}
+                  className={`project-image-container relative w-full aspect-[16/10] bg-slate-100 dark:bg-slate-900 border border-gray-200 dark:border-white/10 group-hover:border-purple-500/50 dark:group-hover:border-purple-500/50 transition-colors duration-300 overflow-hidden shadow-sm ${index % 2 === 0 ? "initial-clip-left" : "initial-clip-right"
+                    }`}
                 >
                   <Image
                     src={project.projectImage || "/placeholder.svg"}
@@ -297,10 +300,10 @@ const Projects = () => {
                   <span className="reveal-text text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2 font-orbitron">
                     {project.category
                       ? project.category
-                          .toUpperCase()
-                          .replace(/\s*&\s*/g, " • ")
-                          .split(/\s+/)
-                          .join(" • ")
+                        .toUpperCase()
+                        .replace(/\s*&\s*/g, " • ")
+                        .split(/\s+/)
+                        .join(" • ")
                       : "WEB • DESIGN • DEVELOPMENT • 3D"}
                   </span>
 

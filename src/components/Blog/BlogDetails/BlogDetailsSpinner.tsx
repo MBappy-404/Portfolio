@@ -14,17 +14,17 @@ export const BlogDetailSkeleton = () => {
           <div className="h-10 w-6/6 bg-gray-300 dark:bg-gray-700 rounded" />
 
           {/* Image */}
-          <div className="w-full h-96 rounded-2xl bg-gray-300 dark:bg-gray-700" />
+          <div className="w-full h-[320px] sm:h-[450px] md:h-[550px] lg:h-[620px] rounded-2xl bg-gray-300 dark:bg-gray-700" />
 
           {/* Author */}
           <div className="flex items-center justify-between gap-4 p-3 md:p-6 rounded-xl bg-white dark:bg-[#1A1A24]">
-          <div className="flex items-center gap-2 md:gap-4 ">
+            <div className="flex items-center gap-2 md:gap-4 ">
               <div className="w-12 h-12 rounded-full bg-gray-300 dark:bg-gray-700" />
-            <div className="space-y-2">
-              <div className="w-24 h-4 bg-gray-300 dark:bg-gray-700 rounded" />
-              <div className="w-20 h-3 bg-gray-300 dark:bg-gray-700 rounded" />
+              <div className="space-y-2">
+                <div className="w-24 h-4 bg-gray-300 dark:bg-gray-700 rounded" />
+                <div className="w-20 h-3 bg-gray-300 dark:bg-gray-700 rounded" />
+              </div>
             </div>
-          </div>
 
             {/* Category + Date */}
             <div className="flex items-center flex-col gap-4">
@@ -38,9 +38,8 @@ export const BlogDetailSkeleton = () => {
             {[...Array(6)].map((_, i) => (
               <div
                 key={i}
-                className={`h-4 rounded bg-gray-300 dark:bg-gray-700 ${
-                  i % 3 === 0 ? "w-full" : i % 3 === 1 ? "w-4/5" : "w-2/3"
-                }`}
+                className={`h-4 rounded bg-gray-300 dark:bg-gray-700 ${i % 3 === 0 ? "w-full" : i % 3 === 1 ? "w-4/5" : "w-2/3"
+                  }`}
               />
             ))}
           </div>

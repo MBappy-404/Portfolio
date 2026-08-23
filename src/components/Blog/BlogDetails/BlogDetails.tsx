@@ -94,7 +94,7 @@ const BlogDetail = ({ id }: { id: string }) => {
 
   return (
     <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0F0F15]">
-      <div className=" lg:container max-w-[800px] mx-auto px-4 pt-24 pb-16">
+      <div className="lg:container max-w-[800px] mx-auto px-2 sm:px-4 pt-24 pb-16">
         {/* Back Link */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -124,14 +124,16 @@ const BlogDetail = ({ id }: { id: string }) => {
               </h1>
 
               {/* Image */}
-              <div className="relative h-96 mt-5 rounded-2xl overflow-hidden mb-10">
+              <div className="relative w-full h-[320px] sm:h-[450px] md:h-[550px] lg:h-[620px] mt-5 rounded-2xl overflow-hidden mb-10 shadow-lg border border-black/5 dark:border-white/10">
                 <Image
                   src={blog.blogImage}
                   alt={blog.title}
                   fill
-                  className="object-cover"
+                  priority
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 800px"
+                  className="object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
               </div>
             </motion.header>
 
@@ -166,9 +168,8 @@ const BlogDetail = ({ id }: { id: string }) => {
             </div>
             <div className="prose max-w-none leading-8 text-[#4A4A4A] dark:prose-invert dark:text-[#E0E0E0]">
               <div
-                className={`blog-content text-gray-800 dark:text-gray-200 ${
-                  theme === "dark" ? "text-white" : "text-[#1A1A24]"
-                }`}
+                className={`blog-content text-gray-800 dark:text-gray-200 ${theme === "dark" ? "text-white" : "text-[#1A1A24]"
+                  }`}
               >
                 {parse(blog.description)}
               </div>
@@ -199,14 +200,14 @@ const BlogDetail = ({ id }: { id: string }) => {
                   onClick={handleLike}
                   className="flex cursor-pointer items-center gap-2 md:px-4 md:py-3 px-3 py-2 rounded-xl bg-[#e9d5ff] dark:bg-[#232336] text-[#6c2bd9] dark:text-[#B18AFF] font-bold shadow hover:bg-[#d1c4e9] transition-colors"
                 >
-                  <FiThumbsUp  className=" w-5 h-5" />
+                  <FiThumbsUp className=" w-5 h-5" />
                   <span className="text-lg font-bold">{likes}</span>
                 </button>
                 <button
                   onClick={handleDislike}
                   className="flex cursor-pointer items-center gap-2 md:px-4 md:py-3 px-3 py-2 rounded-xl bg-[#ffe5e5] dark:bg-[#232336] text-[#d32f2f] font-bold shadow hover:bg-[#ffcdd2] transition-colors"
                 >
-                  <FiThumbsDown  className=" w-5 h-5" />
+                  <FiThumbsDown className=" w-5 h-5" />
                   <span className="text-lg font-bold">{dislikes}</span>
                 </button>
               </div>

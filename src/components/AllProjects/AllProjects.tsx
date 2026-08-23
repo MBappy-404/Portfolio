@@ -3,7 +3,20 @@ import React, { useRef, useLayoutEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Sparkles, Layers, MoveRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  Sparkles,
+  Layers,
+  MoveRight,
+  Search,
+  X,
+  Briefcase,
+  Zap,
+  Users,
+  Star,
+  ExternalLink,
+  Code2,
+} from "lucide-react";
 import { Orbitron, Inter } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -30,38 +43,57 @@ if (typeof window !== "undefined") {
 /* ─── Laptop Mockup Image ───────────────────────────── */
 const LaptopMockup = () => {
   return (
-    <div className="relative w-full max-w-[580px] aspect-[4/3] flex items-center justify-center select-none">
+    <div className="relative w-full max-w-[540px] aspect-[4/3] flex items-center justify-center select-none">
       {/* Decorative dots in background */}
-      <div className="absolute right-0 top-0 w-24 h-24 grid grid-cols-4 gap-2 opacity-10">
+      <div className="absolute right-2 top-2 w-24 h-24 grid grid-cols-4 gap-2 opacity-15">
         {Array.from({ length: 16 }).map((_, i) => (
-          <div key={i} className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+          <div
+            key={i}
+            className="w-1.5 h-1.5 rounded-full bg-purple-600 dark:bg-purple-400"
+          />
         ))}
       </div>
-      <div className="absolute left-0 bottom-0 w-24 h-24 grid grid-cols-4 gap-2 opacity-10">
+      <div className="absolute left-2 bottom-2 w-24 h-24 grid grid-cols-4 gap-2 opacity-15">
         {Array.from({ length: 16 }).map((_, i) => (
-          <div key={i} className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+          <div
+            key={i}
+            className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400"
+          />
         ))}
       </div>
+
+      {/* Floating subtle halo glow */}
+      <div className="absolute inset-4 rounded-full bg-gradient-to-tr from-purple-500/10 via-indigo-500/10 to-blue-500/10 blur-2xl pointer-events-none" />
 
       <Image
         src="/projects_mockup.png"
         alt="Laptop Mockup Illustration"
-        width={580}
-        height={435}
-        className="object-contain filter drop-shadow-2xl relative z-10 animate-pulse-subtle"
+        width={540}
+        height={405}
+        className="object-contain filter drop-shadow-[0_20px_40px_rgba(108,43,217,0.12)] relative z-10 transition-transform duration-500 hover:scale-[1.02]"
         priority
       />
     </div>
   );
 };
 
+/* ─── Noise texture SVG ───────────────────────────────── */
 const NoiseBg = () => (
-  <div
-    className="pointer-events-none absolute inset-0 opacity-[0.015] dark:opacity-[0.025] -z-0"
-    style={{
-      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-    }}
-  />
+  <svg
+    className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.02] dark:opacity-[0.04]"
+    aria-hidden
+  >
+    <filter id="noise">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.65"
+        numOctaves="3"
+        stitchTiles="stitch"
+      />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#noise)" />
+  </svg>
 );
 
 const Projects = () => {
@@ -93,7 +125,7 @@ const Projects = () => {
       y: moveY,
       scale: 1.12,
       duration: 0.5,
-      ease: "power2.out"
+      ease: "power2.out",
     });
   };
 
@@ -107,7 +139,7 @@ const Projects = () => {
       y: 0,
       scale: 1.0,
       duration: 0.8,
-      ease: "power2.out"
+      ease: "power2.out",
     });
   };
 
@@ -127,22 +159,38 @@ const Projects = () => {
       .join(" ");
   };
 
-  // Dynamic filter categories logic
-  const categories = useMemo(() => {
-    if (!projects?.data) return ["All Projects"];
-    const allCategories = projects.data.map(
-      (project: any) => project.category ? capitalizeCategory(project.category) : "Uncategorized"
-    );
-    return ["All Projects", ...new Set(allCategories)] as string[];
+  // Dynamic filter categories logic with counts
+  const categoriesWithCounts = useMemo(() => {
+    const projectList = projects?.data || [];
+    const counts: Record<string, number> = { "All Projects": projectList.length };
+
+    projectList.forEach((project: any) => {
+      const cat = project.category
+        ? capitalizeCategory(project.category)
+        : "General";
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+
+    return counts;
   }, [projects?.data]);
+
+  const categories = useMemo(() => {
+    return Object.keys(categoriesWithCounts);
+  }, [categoriesWithCounts]);
 
   // Combined Search & Category filter logic
   const filteredProjects = useMemo(() => {
     if (!projects?.data) return [];
     return projects.data.filter((project: any) => {
-      const categoryName = capitalizeCategory(project.category || "Uncategorized");
-      const matchesCategory = activeFilter === "All Projects" || activeFilter === "All" || categoryName.toLowerCase() === activeFilter.toLowerCase();
-      const matchesSearch = project.projectName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      const categoryName = capitalizeCategory(
+        project.category || "General"
+      );
+      const matchesCategory =
+        activeFilter === "All Projects" ||
+        activeFilter === "All" ||
+        categoryName.toLowerCase() === activeFilter.toLowerCase();
+      const matchesSearch =
+        project.projectName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         project.category?.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     });
@@ -151,10 +199,11 @@ const Projects = () => {
   // Dynamic stats calculation
   const stats = useMemo(() => {
     const totalCount = projects?.data?.length || 0;
-    const featuredCount = projects?.data?.filter((p: any) => p.featured).length || 5;
+    const featuredCount =
+      projects?.data?.filter((p: any) => p.featured).length || 5;
     return {
       total: totalCount > 0 ? `${totalCount}+` : "15+",
-      featured: featuredCount,
+      featured: featuredCount > 0 ? featuredCount : 5,
     };
   }, [projects?.data]);
 
@@ -177,16 +226,17 @@ const Projects = () => {
           if (imageContainer) {
             gsap.fromTo(
               imageContainer,
-              { clipPath: "inset(0% 12% 0% 12% round 32px)" },
+              { clipPath: "inset(0% 12% 0% 12% round 24px)" },
               {
-                clipPath: "inset(0% 0% 0% 0% round 32px)",
-                ease: "none",
+                clipPath: "inset(0% 0% 0% 0% round 24px)",
+                duration: 0.9,
+                ease: "power3.out",
                 scrollTrigger: {
                   trigger: item,
-                  start: "top bottom",
-                  end: "top 75%",
-                  scrub: 0.5,
-                }
+                  start: "top 85%",
+                  toggleActions: "play none none none",
+                  once: true,
+                },
               }
             );
           }
@@ -204,17 +254,18 @@ const Projects = () => {
               {
                 clipPath: isLeft
                   ? "inset(0% 0% 0% 24% round 32px)"
-                  : "inset(0% 24% 0% 0% round 32px)"
+                  : "inset(0% 24% 0% 0% round 32px)",
               },
               {
                 clipPath: "inset(0% 0% 0% 0% round 32px)",
-                ease: "none",
+                duration: 0.9,
+                ease: "power3.out",
                 scrollTrigger: {
                   trigger: item,
-                  start: "top bottom",
-                  end: "top 75%",
-                  scrub: 0.5,
-                }
+                  start: "top 85%",
+                  toggleActions: "play none none none",
+                  once: true,
+                },
               }
             );
           }
@@ -230,17 +281,18 @@ const Projects = () => {
           item,
           {
             opacity: 0,
-            y: 80
+            y: 50,
           },
           {
             opacity: 1,
             y: 0,
-            duration: 1.2,
-            ease: "power4.out",
+            duration: 0.8,
+            ease: "power3.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 95%",
-              toggleActions: "play none none reverse",
+              start: "top 90%",
+              toggleActions: "play none none none",
+              once: true,
             },
           }
         );
@@ -252,13 +304,14 @@ const Projects = () => {
             { scale: 1.15 },
             {
               scale: 1.0,
-              ease: "none",
+              duration: 0.9,
+              ease: "power3.out",
               scrollTrigger: {
                 trigger: item,
-                start: "top bottom",
-                end: "top 75%",
-                scrub: 0.5,
-              }
+                start: "top 85%",
+                toggleActions: "play none none none",
+                once: true,
+              },
             }
           );
         }
@@ -275,131 +328,107 @@ const Projects = () => {
     <section
       id="projects"
       ref={containerRef}
-      className={`min-h-screen w-full py-32 md:py-40 px-0 md:px-8 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${orbitron.variable} ${inter.variable}`}
-      style={{ backgroundColor: "var(--page-bg)" }}
+      className={`min-h-screen w-full py-28 md:py-36 px-2  md:px-6 relative overflow-hidden transition-colors duration-300 bg-[#F8F9FA] dark:bg-[#06060c] font-sans ${orbitron.variable} ${inter.variable}`}
     >
       <NoiseBg />
 
       {/* Ambient gradient glow blobs */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden -z-0">
-        {/* Soft purple gradient behind laptop and top right */}
-        <div className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full bg-[#6c2bd9]/10 dark:bg-[#6c2bd9]/5 blur-[130px]" />
-        
-        {/* Soft blue/indigo gradient behind title and top left */}
-        <div className="absolute top-20 -left-20 w-[600px] h-[600px] rounded-full bg-[#4f46e5]/8 dark:bg-[#4f46e5]/4 blur-[110px]" />
-        
-        {/* Soft violet gradient in the middle bottom */}
-        <div className="absolute bottom-40 left-1/3 w-[500px] h-[500px] rounded-full bg-[#9f5cff]/5 dark:bg-[#9f5cff]/3 blur-[120px]" />
+        <div className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full bg-purple-600/10 dark:bg-purple-600/15 blur-[140px]" />
+        <div className="absolute top-20 -left-20 w-[600px] h-[600px] rounded-full bg-indigo-600/8 dark:bg-indigo-600/10 blur-[130px]" />
+        <div className="absolute bottom-40 left-1/3 w-[500px] h-[500px] rounded-full bg-blue-600/8 dark:bg-blue-600/10 blur-[120px]" />
       </div>
 
-      {/* Global Styles for this component */}
-      <style jsx global>{`
-        :root {
-          --page-bg: #ffffff;
-          --card-bg: #050505;
-          --curve-size: 40px;
-        }
-        .dark {
-          --page-bg: #020617;
-          --card-bg: #050505;
-        }
-        .font-inter {
-          font-family: var(--font-inter), sans-serif;
-        }
-        .initial-clip-left {
-          clip-path: inset(0% 12% 0% 12% round 32px);
-        }
-        .initial-clip-right {
-          clip-path: inset(0% 12% 0% 12% round 32px);
-        }
-        @media (min-width: 768px) {
-          .initial-clip-left {
-            clip-path: inset(0% 0% 0% 24% round 32px);
-          }
-          .initial-clip-right {
-            clip-path: inset(0% 24% 0% 0% round 32px);
-          }
-        }
-      `}</style>
-
-      <div className="w-full max-w-[1600px] mx-auto px-6 md:px-16 relative z-10">
-
+      <div className="w-full max-w-[1700px] mx-auto  relative z-10">
         {/* --- HERO SECTION --- */}
-        <div className="mb-24 md:mb-32 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="mb-20 md:mb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column (Content) */}
           <div className="lg:col-span-6 flex flex-col items-start text-left gap-6">
             {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-purple-500/30 bg-purple-500/10 backdrop-blur-sm">
-              <Sparkles size={14} className="text-purple-500 animate-pulse" />
-              <span className="text-xs font-bold tracking-[0.3em] text-purple-600 dark:text-purple-400 uppercase font-orbitron">
-                My Work
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-purple-500/25 bg-purple-500/10 dark:bg-purple-500/15 backdrop-blur-md">
+              <Sparkles size={14} className="text-purple-600 dark:text-purple-400 animate-pulse" />
+              <span className="text-xs font-bold tracking-[0.25em] text-purple-700 dark:text-purple-300 uppercase font-orbitron">
+                Featured Work
               </span>
+              {projects?.data?.length > 0 && (
+                <span className="ml-1 text-[11px] font-semibold text-purple-600/80 dark:text-purple-400/80">
+                  ✦ {projects.data.length} Projects
+                </span>
+              )}
             </div>
 
             {/* Headline */}
-            <h2 className="text-5xl md:text-7xl font-black text-gray-900 dark:text-white uppercase tracking-tighter leading-[0.9] font-orbitron">
+            <h1 className="text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-[0.95] font-orbitron">
               Things I&apos;ve <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-blue-500">
-                Build.
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-500 to-cyan-500">
+                Built.
               </span>
-            </h2>
+            </h1>
 
             {/* Subline */}
-            <p className="text-gray-500 dark:text-gray-400 text-base md:text-lg max-w-lg leading-relaxed font-inter">
-              A collection of projects that showcase my skills, passion, and problem-solving approach.
+            <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg max-w-lg leading-relaxed font-sans font-normal">
+              A curated collection of full-stack web applications, interactive interfaces, and architectural solutions built with modern technology.
             </p>
 
             {/* Dynamic Counters Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full mt-4 font-inter">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full mt-3 font-sans">
               {/* Stat 1: Total Projects */}
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.06] shadow-sm">
-                <div className="w-9 h-9 rounded-xl bg-purple-600/10 text-purple-600 dark:bg-purple-600/20 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                  </svg>
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] shadow-sm backdrop-blur-sm">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
+                  <Briefcase size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-gray-900 dark:text-white leading-tight">{stats.total}</div>
-                  <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider">Projects</div>
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
+                    {stats.total}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                    Projects
+                  </div>
                 </div>
               </div>
 
               {/* Stat 2: Experience Years */}
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.06] shadow-sm">
-                <div className="w-9 h-9 rounded-xl bg-purple-600/10 text-purple-600 dark:bg-purple-600/20 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] shadow-sm backdrop-blur-sm">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
+                  <Zap size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-gray-900 dark:text-white leading-tight">3+</div>
-                  <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider">Years</div>
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
+                    2.5+
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                    Years Exp
+                  </div>
                 </div>
               </div>
 
               {/* Stat 3: Users Impacted */}
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.06] shadow-sm">
-                <div className="w-9 h-9 rounded-xl bg-purple-600/10 text-purple-600 dark:bg-purple-600/20 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] shadow-sm backdrop-blur-sm">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
+                  <Users size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-gray-900 dark:text-white leading-tight">10K+</div>
-                  <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider">Impacted</div>
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
+                    10K+
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                    Users
+                  </div>
                 </div>
               </div>
 
               {/* Stat 4: Featured */}
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.06] shadow-sm">
-                <div className="w-9 h-9 rounded-xl bg-purple-600/10 text-purple-600 dark:bg-purple-600/20 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.36 1.243.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.77-.57-.372-1.81.588-1.81h4.906a1 1 0 00.95-.69l1.519-4.674z" />
-                  </svg>
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] shadow-sm backdrop-blur-sm">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
+                  <Star size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-gray-900 dark:text-white leading-tight">{stats.featured}</div>
-                  <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider">Featured</div>
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
+                    {stats.featured}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                    Featured
+                  </div>
                 </div>
               </div>
             </div>
@@ -412,41 +441,55 @@ const Projects = () => {
         </div>
 
         {/* --- FILTER & SEARCH ROW --- */}
-        <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-16 pt-4 border-t border-gray-200 dark:border-white/[0.06] w-full">
+        <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center mb-14 pt-6 border-t border-slate-200 dark:border-white/[0.08] w-full">
           {/* Filter Tabs */}
-          <div className="flex flex-wrap gap-2 items-center w-full md:w-auto font-orbitron">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setActiveFilter(category)}
-                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-all duration-300 border ${activeFilter === category
-                    ? "bg-[#6c2bd9] text-white border-[#6c2bd9] shadow-md shadow-[#6c2bd9]/30 scale-105"
-                    : "bg-white dark:bg-white/[0.03] text-gray-600 dark:text-gray-400 border-gray-200 dark:border-white/[0.06] hover:bg-gray-50 dark:hover:bg-white/[0.06]"
-                  }`}
-              >
-                {category}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-2 items-center font-orbitron">
+            {categories.map((category) => {
+              const isSelected = activeFilter === category;
+              const count = categoriesWithCounts[category] || 0;
+
+              return (
+                <button
+                  key={category}
+                  onClick={() => setActiveFilter(category)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-all duration-300 flex items-center gap-2 ${isSelected
+                    ? "bg-purple-600 text-white shadow-md shadow-purple-600/25"
+                    : "bg-white/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.08]"
+                    }`}
+                >
+                  <span>{category}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 dark:bg-white/[0.08] text-slate-500 dark:text-slate-400"
+                      }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Search bar */}
-          <div className="relative w-full md:w-72 font-inter">
+          <div className="relative w-full md:w-80 font-sans">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search projects..."
+              placeholder="Search projects by name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-5 py-2.5 rounded-full border border-gray-200 dark:border-white/[0.06] bg-white dark:bg-white/[0.03] text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6c2bd9]/50 transition-all"
+              className="w-full pl-10 pr-10 py-2.5 rounded-full border border-slate-200/90 dark:border-white/[0.08] bg-white/90 dark:bg-white/[0.04] text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm transition-all"
             />
-            <svg
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
         </div>
 
@@ -455,9 +498,9 @@ const Projects = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 pb-20">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="flex flex-col gap-6">
-                <div className="w-full aspect-[16/10] bg-gray-200 dark:bg-gray-900 rounded-[24px] sm:rounded-[32px] animate-pulse" />
-                <div className="h-4 w-1/3 bg-gray-200 dark:bg-gray-900 rounded animate-pulse" />
-                <div className="h-8 w-2/3 bg-gray-200 dark:bg-gray-900 rounded animate-pulse" />
+                <div className="w-full aspect-[16/10] bg-slate-200/70 dark:bg-white/[0.04] rounded-[24px] sm:rounded-[32px] animate-pulse border border-slate-200 dark:border-white/5" />
+                <div className="h-4 w-1/3 bg-slate-200 dark:bg-white/[0.04] rounded animate-pulse" />
+                <div className="h-8 w-2/3 bg-slate-200 dark:bg-white/[0.04] rounded animate-pulse" />
               </div>
             ))}
           </div>
@@ -465,16 +508,30 @@ const Projects = () => {
 
         {/* --- NO RESULTS --- */}
         {!isLoading && filteredProjects.length === 0 && (
-          <div className="text-center py-20">
-            <Layers className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-700 mb-4" />
-            <h3 className="text-xl font-orbitron text-gray-500">
-              No projects found in this category.
+          <div className="col-span-full py-20 px-2 text-center rounded-[32px] border border-dashed border-slate-200 dark:border-white/10 bg-white/40 dark:bg-white/[0.02] mb-20">
+            <div className="w-14 h-14 mx-auto rounded-full bg-purple-500/10 text-purple-600 flex items-center justify-center mb-4">
+              <Search size={24} />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white font-orbitron">
+              No projects found
             </h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto font-sans font-normal">
+              We couldn&apos;t find any projects matching &ldquo;{searchQuery || activeFilter}&rdquo;. Try adjusting your search query or reset filters.
+            </p>
+            <button
+              onClick={() => {
+                setActiveFilter("All Projects");
+                setSearchQuery("");
+              }}
+              className="mt-5 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-600 text-white hover:bg-purple-700 shadow-sm transition-colors cursor-pointer font-orbitron"
+            >
+              Reset All Filters
+            </button>
           </div>
         )}
 
         {/* --- PROJECTS LIST GRID --- */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-16 md:gap-x-6 md:gap-y-24 pb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 gap-y-16 md:gap-x-10 md:gap-y-24 pb-24">
           {filteredProjects.map((project: any, index: number) => {
             return (
               <div
@@ -486,38 +543,55 @@ const Projects = () => {
               >
                 {/* === IMAGE SECTION === */}
                 <div
-                  className={`project-image-container relative w-full aspect-[16/10] bg-[var(--card-bg)] overflow-hidden ${index % 2 === 0 ? "initial-clip-left" : "initial-clip-right"
+                  className={`project-image-container relative w-full aspect-[16/10] bg-slate-100 dark:bg-slate-900 overflow-hidden shadow-sm border border-gray-200 dark:border-white/10 group-hover:border-purple-500/50 dark:group-hover:border-purple-500/50 transition-colors duration-300 ${index % 2 === 0
+                    ? "initial-clip-left"
+                    : "initial-clip-right"
                     }`}
+                  style={{
+                    clipPath:
+                      typeof window !== "undefined" && window.innerWidth >= 768
+                        ? index % 2 === 0
+                          ? "inset(0% 0% 0% 24% round 32px)"
+                          : "inset(0% 24% 0% 0% round 32px)"
+                        : "inset(0% 12% 0% 12% round 24px)",
+                  }}
                 >
                   <Image
                     src={project.projectImage || "/placeholder.svg"}
                     alt={project.projectName}
                     fill
-                    className="project-image object-cover object-top"
+                    className="project-image object-cover object-top transition-transform duration-700 ease-out"
                     style={{ transform: "scale(1.15)" }}
                   />
-                  {/* Dark Overlay on Hover */}
-                  <div className="absolute inset-0 bg-black/5 group-hover:bg-black/20 transition-colors duration-500" />
+                  {/* Subtle Gradient Overlays */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-40 group-hover:opacity-60 transition-opacity duration-500 pointer-events-none" />
                 </div>
 
                 {/* === TEXT CONTENT SECTION === */}
                 <div className="mt-6 flex flex-col items-start text-left">
                   {/* Category / Metadata */}
-                  <span className="reveal-text text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2 font-orbitron">
-                    {project.category
-                      ? project.category.toUpperCase().replace(/\s*&\s*/g, " • ").split(/\s+/).join(" • ")
-                      : "WEB • DESIGN • DEVELOPMENT • 3D"}
-                  </span>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-purple-600 dark:text-purple-400 font-orbitron">
+                      {project.category
+                        ? project.category.toUpperCase().replace(/\s*&\s*/g, " • ").split(/\s+/).join(" • ")
+                        : "WEB • DESIGN • DEVELOPMENT"}
+                    </span>
+                  </div>
 
                   {/* Title */}
-                  <h3 className="reveal-text text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900 dark:text-white uppercase tracking-tighter leading-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-orbitron flex items-center mt-3">
+                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-orbitron flex items-center mt-1">
                     <span className="inline-flex items-center justify-center transition-all duration-300 ease-out overflow-hidden w-8 opacity-100 translate-x-0 mr-2 lg:w-0 lg:opacity-0 lg:-translate-x-3 lg:mr-0 lg:group-hover:w-8 lg:group-hover:opacity-100 lg:group-hover:translate-x-0 lg:group-hover:mr-2">
                       <MoveRight className="text-purple-500 dark:text-purple-400 flex-shrink-0 w-6 h-6 md:w-7 md:h-7" />
                     </span>
-                    <span>
-                      {project.projectName}
-                    </span>
+                    <span>{project.projectName}</span>
                   </h3>
+
+                  {/* Brief snippet if present */}
+                  {project.description && (
+                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed font-sans font-normal">
+                      {project.description.replace(/<[^>]*>/g, "").slice(0, 130)}...
+                    </p>
+                  )}
                 </div>
               </div>
             );
@@ -526,18 +600,15 @@ const Projects = () => {
 
         {/* --- BOTTOM CALL TO ACTION --- */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="mt-12 w-full p-8 md:p-10 rounded-[32px] md:rounded-[40px] border border-gray-200 dark:border-white/[0.07] bg-white dark:bg-[#0d0c18] flex flex-col md:flex-row gap-6 items-center justify-between"
-          style={{
-            boxShadow: "0 4px 20px rgba(0,0,0,0.015)",
-          }}
+          transition={{ duration: 0.7 }}
+          className="mt-8 w-full p-8 sm:p-10 md:p-12 rounded-[32px] md:rounded-[40px] border border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0b16]/95 backdrop-blur-md flex flex-col lg:flex-row gap-8 items-center justify-between shadow-sm hover:border-purple-500/40 transition-colors duration-300"
         >
-          <div className="flex items-center gap-5 w-full md:w-auto text-left font-inter">
+          <div className="flex items-center gap-5 w-full lg:w-auto text-left font-sans">
             {/* Paper Plane Icon Circle */}
-            <div className="w-14 h-14 rounded-full bg-purple-600/10 text-purple-600 dark:bg-purple-600/20 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
               <svg
                 width="24"
                 height="24"
@@ -546,39 +617,33 @@ const Projects = () => {
                 strokeWidth="2"
                 viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                />
               </svg>
             </div>
             <div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white leading-tight font-orbitron">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight font-orbitron">
                 Have a project in mind?
               </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                I&apos;m always open to discussing new opportunities and building amazing products.
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 font-sans font-normal">
+                I&apos;m always open to discussing new opportunities, collaborations, and engineering challenges.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto font-inter">
-            <Link
-              href="/resume"
-              className="px-6 py-3 rounded-full border border-gray-300 dark:border-gray-800 text-gray-700 dark:text-gray-300 text-xs font-bold uppercase tracking-wider hover:bg-gray-50 dark:hover:bg-white/5 transition-colors flex items-center justify-center gap-2"
-            >
-              View My Resume
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-            </Link>
+          <div className="flex flex-col sm:flex-row gap-3.5 w-full lg:w-auto font-sans">
             <Link
               href="/contact"
-              className="px-6 py-3 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold tracking-wider uppercase transition-colors shadow-md shadow-purple-600/20 flex items-center justify-center gap-2"
+              className="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold tracking-wider uppercase transition-colors shadow-md shadow-purple-600/25 flex items-center justify-center gap-2 cursor-pointer"
             >
-              Let&apos;s Work Together
+              <span>Let&apos;s Work Together</span>
               <ArrowUpRight size={14} />
             </Link>
           </div>
         </motion.div>
-
       </div>
     </section>
   );

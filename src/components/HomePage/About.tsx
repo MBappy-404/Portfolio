@@ -78,7 +78,7 @@ const About = () => {
     <section
       ref={containerRef}
       // FIX: Added 'orbitron.className' here so the font is applied globally to the section
-      className={`w-full py-24 md:py-40 px-1 md:px-8 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${inter.variable}`}
+      className={`w-full py-24 md:py-40 px-2 sm:px-6 md:px-8 relative overflow-hidden transition-colors duration-300 ${orbitron.className} ${inter.variable}`}
       style={{ backgroundColor: "var(--page-bg)" }}
     >
       {/* --- CSS Variables --- */}
@@ -193,7 +193,7 @@ const About = () => {
           {/* ================= CONTENT GRID ================= */}
           <div
             ref={contentRef}
-            className="relative z-10 w-full mt-20 md:mt-5  max-w-7xl px-6 md:px-12 py-20 md:py-32 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
+            className="relative z-10 w-full mt-20 md:mt-5 max-w-7xl px-2 sm:px-6 md:px-12 py-20 md:py-32 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
           >
             {/* --- LEFT SIDE: IMAGE --- */}
             <div
@@ -439,12 +439,12 @@ const About = () => {
           }}
         >
           {/* Button Background is WHITE */}
-          <button className="w-full h-full bg-[#e6e8eb] flex items-center justify-center gap-2 px-2 md:px-4 rounded-b-2xl md:rounded-b-3xl relative group cursor-pointer shadow-[0_10px_40px_-10px_rgba(255,255,255,0.2)]">
+          <button className="w-full h-full bg-white flex items-center justify-center gap-2 px-2 md:px-4 rounded-b-2xl md:rounded-b-3xl relative group cursor-pointer shadow-[0_10px_40px_-10px_rgba(255,255,255,0.2)]">
             {/* Left Connector (Gradient to WHITE) */}
             <div
               className="absolute top-0 -left-[var(--curve-size)] w-[var(--curve-size)] h-[var(--curve-size)]"
               style={{
-                backgroundImage: `radial-gradient(circle at 0 100%, transparent var(--curve-size), var(--page-bg) calc(var(--curve-size) + 0.5px))`,
+                backgroundImage: `radial-gradient(circle at 0 100%, transparent var(--curve-size), #ffffff calc(var(--curve-size) + 0.5px))`,
               }}
             />
 
@@ -452,7 +452,7 @@ const About = () => {
             <div
               className="absolute top-0 -right-[var(--curve-size)] w-[var(--curve-size)] h-[var(--curve-size)]"
               style={{
-                backgroundImage: `radial-gradient(circle at 100% 100%, transparent var(--curve-size), var(--page-bg) calc(var(--curve-size) + 0.5px))`,
+                backgroundImage: `radial-gradient(circle at 100% 100%, transparent var(--curve-size), #ffffff calc(var(--curve-size) + 0.5px))`,
               }}
             />
 

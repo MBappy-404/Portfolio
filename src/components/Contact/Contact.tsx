@@ -162,7 +162,7 @@ const ContactPage = () => {
           <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-indigo-500/5 blur-[120px] animate-[pulse_12s_infinite_2s]" />
         </div>
 
-        <div className="container mx-auto px-6 max-w-6xl relative z-10 text-center">
+        <div className="container mx-auto px-2 sm:px-6 max-w-6xl relative z-10 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -244,7 +244,7 @@ const ContactPage = () => {
           <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-indigo-900/10 blur-[120px] animate-[pulse_12s_infinite_2s]" />
         </div>
 
-        <div className="container mx-auto px-6 max-w-6xl relative z-10">
+        <div className="container mx-auto px-2 sm:px-6 max-w-6xl relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-12 max-w-7xl mx-auto">
 
             {/* Left Column: Text & Info Details */}

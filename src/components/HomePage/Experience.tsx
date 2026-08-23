@@ -291,7 +291,7 @@ const Experience = () => {
     <section
       id="experience"
       ref={containerRef}
-      className={`relative w-full py-28 md:py-40 px-1 sm:px-6 lg:px-10 overflow-hidden transition-colors duration-300 bg-white dark:bg-[#060610] ${orbitron.className} ${inter.variable}`}
+      className={`relative w-full py-28 md:py-40 px-2 sm:px-6 lg:px-10 overflow-hidden transition-colors duration-300 bg-white dark:bg-[#060610] ${orbitron.className} ${inter.variable}`}
     >
       {/* Ambient background glows (Optimized for mobile FPS) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">

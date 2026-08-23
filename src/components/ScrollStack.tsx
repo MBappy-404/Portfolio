@@ -225,7 +225,7 @@ export const ScrollTimeline = ({
         <div className="w-16 h-1 bg-[#6c2bd9]/50 rounded-full mt-4" />
       </motion.div>
 
-      <div className="relative max-w-6xl mx-auto px-4 pb-5">
+      <div className="relative max-w-6xl mx-auto px-2 sm:px-4 pb-5">
         <div className="relative mx-auto">
           <div
             className={cn(getConnectorClasses(), "h-full absolute top-0 z-10")}
