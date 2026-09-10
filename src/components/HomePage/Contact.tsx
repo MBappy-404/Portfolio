@@ -1,11 +1,17 @@
 "use client";
+import React, { useRef, useLayoutEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Github, Linkedin, Mail, Loader2 } from "lucide-react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Loader2, Sparkles, Send } from "lucide-react";
 import { useForm, SubmitHandler, UseFormRegisterReturn } from "react-hook-form";
 import { toast } from "sonner";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useAddMessageMutation } from "../redux/features/contact/contactApi";
+import { CloudShader } from "../ui/cloud-shader";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 type FormValues = {
   name: string;
@@ -14,7 +20,7 @@ type FormValues = {
   subject: string;
 };
 
-// ── Reusable input field (Always Dark styled) ──────────────────────────────
+// ── Reusable input field ──────────────────────────────
 const Field = ({
   label,
   id,
@@ -33,7 +39,7 @@ const Field = ({
   <div className="flex flex-col gap-1.5 text-left">
     <label
       htmlFor={id}
-      className="text-xs font-semibold uppercase tracking-widest text-[11px] text-slate-400 font-sans"
+      className="text-xs font-semibold uppercase tracking-wider text-[11px] text-slate-400 font-sans"
     >
       {label}
     </label>
@@ -42,7 +48,7 @@ const Field = ({
       type={type}
       {...registration}
       placeholder={placeholder}
-      className="w-full px-4 py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none placeholder-slate-500 bg-white/[0.03] border border-white/[0.08] text-[#f1f5f9] font-sans"
+      className="w-full px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none placeholder-slate-500 bg-white/[0.04] border border-white/[0.08] text-[#f1f5f9] font-sans"
       onFocus={(e) => {
         e.target.style.borderColor = "#8b5cf6";
         e.target.style.boxShadow = "0 0 0 4px rgba(139,92,246,0.1)";
@@ -62,8 +68,37 @@ const Field = ({
   </div>
 );
 
+const contactMethods = [
+  {
+    icon: Mail,
+    label: "Email",
+    value: "muhammadbappy989@gmail.com",
+    href: "mailto:muhammadbappy989@gmail.com",
+    actionText: "Send Mail",
+  },
+  {
+    icon: Linkedin,
+    label: "LinkedIn",
+    value: "linkedin.com/in/saroar-jahan-bappy",
+    href: "https://www.linkedin.com/in/saroar-jahan-bappy",
+    actionText: "Connect",
+  },
+  {
+    icon: Github,
+    label: "GitHub",
+    value: "github.com/MBappy-404",
+    href: "https://github.com/MBappy-404",
+    actionText: "View Code",
+  },
+];
+
 const Contact = () => {
-  const targetRef = useRef(null);
+  const containerRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const leftColRef = useRef<HTMLDivElement>(null);
+  const formCardRef = useRef<HTMLDivElement>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
@@ -92,19 +127,99 @@ const Contact = () => {
     }
   };
 
-  const { scrollYProgress } = useScroll({
-    target: targetRef,
-    offset: ["start start", "end end"],
-  });
+  // ── GSAP Coordinated Animations ──
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // 1. Header Entrance
+      if (headerRef.current) {
+        const headerChildren = headerRef.current.children;
+        gsap.fromTo(
+          headerChildren,
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            stagger: 0.12,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: headerRef.current,
+              start: "top 88%",
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      }
 
-  // Parallax effects
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, -100]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, -200]);
-  const y3 = useTransform(scrollYProgress, [0, 1], [0, -300]);
+      // 2. Left Column Coordinated Reveal
+      if (leftColRef.current) {
+        const tlLeft = gsap.timeline({
+          scrollTrigger: {
+            trigger: leftColRef.current,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+        });
 
-  const springY1 = useSpring(y1, { stiffness: 100, damping: 30 });
-  const springY2 = useSpring(y2, { stiffness: 100, damping: 25 });
-  const springY3 = useSpring(y3, { stiffness: 100, damping: 20 });
+        // Left Column: Heading & Subtitle
+        const leftTexts = leftColRef.current.querySelectorAll(".contact-reveal-text");
+        if (leftTexts.length) {
+          tlLeft.fromTo(
+            leftTexts,
+            { opacity: 0, y: 20 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: "power3.out",
+            },
+            0
+          );
+        }
+
+        // Left Column: Interactive Contact Cards
+        const cards = leftColRef.current.querySelectorAll(".contact-method-card");
+        if (cards.length) {
+          tlLeft.fromTo(
+            cards,
+            { opacity: 0, x: -25, scale: 0.98 },
+            {
+              opacity: 1,
+              x: 0,
+              scale: 1,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: "power2.out",
+            },
+            0.1
+          );
+        }
+      }
+
+      // 3. Right Column Form Card Reveal
+      if (formCardRef.current) {
+        gsap.fromTo(
+          formCardRef.current,
+          { opacity: 0, y: 30, scale: 0.98 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.8,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: formCardRef.current,
+              start: "top 88%",
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      }
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <div>
@@ -115,130 +230,113 @@ const Contact = () => {
           initial-value: 0deg;
         }
 
-        /* * Keyframes for the border animation.
-         * We animate the --border-angle custom property from 0deg to 360deg.
-         * This changing angle is used in the conic-gradient background of the card,
-         * creating the effect of a rotating highlight.
-        */
         @keyframes border-spin {
           100% {
             --border-angle: 360deg;
           }
         }
 
-        /* * The .animate-border class applies the animation.
-         * The animation 'border-spin' runs for 6 seconds, is linear, and repeats infinitely.
-        */
         .animate-border {
-            animation: border-spin 6s linear infinite;
+          animation: border-spin 6s linear infinite;
         }
       `}</style>
-      <section id="contact" data-dark-section="true" className="py-32 relative bg-[#020617] text-white">
-        <div className="absolute inset-0 overflow-hidden">
-          <motion.div
-            style={{ y: springY3 }}
-            className="absolute top-[30%] right-1/4 w-96 h-96 bg-[#6c2bd9]/10 rounded-full blur-3xl"
+
+      <section
+        id="contact"
+        ref={containerRef}
+        data-dark-section="true"
+        className="py-16 sm:py-24 md:py-32 relative bg-[#020617] text-white overflow-hidden"
+      >
+        {/* Cloud Shader Cosmic Ambient Background */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 opacity-50">
+          <CloudShader
+            className="w-full h-full min-h-full"
+            speed={0.6}
+            count={5}
+            cloudColor="#a855f7"
+            skyTopColor="#0b0618"
+            skyBottomColor="#020617"
           />
-          <motion.div
-            style={{ y: springY2 }}
-            className="absolute bottom-[10%] left-[15%] w-96 h-96 bg-[#c957d1]/13 rounded-full blur-3xl"
-          />
+          {/* Subtle gradient overlay to blend seamlessly with surrounding dark sections */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#020617] via-transparent to-[#020617] pointer-events-none" />
         </div>
 
-        <div className="mx-auto px-2 sm:px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col gap-2 items-center text-center mb-16"
-          >
-            <span className="text-[#a78bfa] text-sm font-medium uppercase tracking-wider font-orbitron">
-              Get In Touch
-            </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-white font-orbitron">
-              Let's Work Together
-            </h2>
-            <div className="w-16 h-1 bg-[#6c2bd9]/50 rounded-full mt-4" />
-          </motion.div>
+        {/* Ambient atmospheric glows */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          <div className="absolute top-[20%] right-[10%] w-[500px] h-[500px] bg-[#6c2bd9]/10 rounded-full blur-[140px] animate-[pulse_8s_infinite]" />
+          <div className="absolute bottom-[10%] left-[10%] w-[450px] h-[450px] bg-[#c957d1]/10 rounded-full blur-[130px] animate-[pulse_10s_infinite_2s]" />
+        </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-12 max-w-7xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-              className="flex flex-col gap-4"
-            >
-              <h3 className="text-2xl font-bold text-white">
-                Ready to bring your ideas to life?
-              </h3>
-
-              <p className="text-slate-400">
-                Want to connect or ask something? Drop me a line!
-              </p>
-
-              <div className="space-y-6 mt-4">
-                <div className="flex items-start gap-4">
-                  <div className="size-10 rounded-full bg-[#6c2bd9]/10 flex items-center justify-center mt-1 flex-shrink-0">
-                    <Mail className="size-5 text-[#6c2bd9]" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-white">Email</h4>
-                    <Link
-                      href="mailto:muhammadbappy989@gmail.com"
-                      target="_blank"
-                      className="text-slate-400 hover:text-[#6c2bd9] transition-colors"
-                    >
-                      muhammadbappy989@gmail.com
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="size-10 rounded-full bg-[#6c2bd9]/10 flex items-center justify-center mt-1 flex-shrink-0">
-                    <Linkedin className="size-5 text-[#6c2bd9]" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-white">LinkedIn</h4>
-                    <Link
-                      href="https://www.linkedin.com/in/saroar-jahan-bappy"
-                      target="_blank"
-                      className="text-slate-400 hover:text-[#6c2bd9] transition-colors"
-                    >
-                      linkedin.com/in/saroar-jahan-bappy
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="size-10 rounded-full bg-[#6c2bd9]/10 flex items-center justify-center mt-1 flex-shrink-0">
-                    <Github className="size-5 text-[#6c2bd9]" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-white">GitHub</h4>
-                    <Link
-                      href="https://github.com/MBappy-404"
-                      target="_blank"
-                      className="text-slate-400 hover:text-[#6c2bd9] transition-colors"
-                    >
-                      github.com/MBappy-404
-                    </Link>
-                  </div>
-                </div>
+        <div className="mx-auto px-4 sm:px-6 md:px-8 max-w-7xl relative z-10">
+          {/* Section Header */}
+          <div ref={headerRef} className="flex flex-col gap-2 items-center text-center mb-10 sm:mb-16 md:mb-20">
+            <div className="overflow-hidden">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/25 text-[#a78bfa] text-xs font-bold uppercase tracking-widest font-space-grotesk">
+                <Send className="w-3.5 h-3.5 text-purple-400" />
+                <span>Get In Touch</span>
               </div>
-            </motion.div>
+            </div>
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white font-space-grotesk tracking-tight text-center mt-1">
+              Let&apos;s Work Together
+            </h2>
+            <div className="w-14 sm:w-16 h-1 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full mt-2" />
+          </div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="p-5 md:p-8 [background:linear-gradient(45deg,#080b11,theme(colors.gray.900),#172033)_padding-box,conic-gradient(from_var(--border-angle),theme(colors.gray.600/.20)_80%,theme(colors.indigo.500)_86%,theme(colors.indigo.300)_90%,theme(colors.indigo.500)_94%,theme(colors.slate.600/.48))_border-box] rounded-2xl border border-transparent animate-border shadow-2xl">
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {/* Main 2-Column Content Grid */}
+          <div
+            ref={gridRef}
+            className="grid grid-cols-1 lg:grid-cols-12 items-start gap-8 lg:gap-14 max-w-7xl mx-auto"
+          >
+            {/* Left Column (5 Cols) */}
+            <div ref={leftColRef} className="lg:col-span-5 flex flex-col gap-5 sm:gap-6 text-left">
+              <div className="space-y-2 sm:space-y-3">
+                <h3 className="contact-reveal-text text-2xl sm:text-3xl font-bold text-white font-space-grotesk leading-snug">
+                  Ready to bring your ideas to life?
+                </h3>
+                <p className="contact-reveal-text text-slate-400 font-sans text-xs sm:text-sm md:text-base leading-relaxed">
+                  Have a project in mind, want to collaborate, or just want to say hello? Drop me a message or connect directly through the channels below.
+                </p>
+              </div>
+
+              {/* Interactive Contact Cards */}
+              <div className="space-y-3 pt-1 sm:pt-2">
+                {contactMethods.map((method) => {
+                  const Icon = method.icon;
+                  return (
+                    <Link
+                      key={method.label}
+                      href={method.href}
+                      target={method.href.startsWith("mailto") ? undefined : "_blank"}
+                      className="contact-method-card group p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-purple-500/40 hover:bg-white/[0.08] active:scale-[0.98] transition-all duration-300 flex items-center justify-between shadow-sm hover:shadow-[0_10px_30px_rgba(168,85,247,0.12)] hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:bg-purple-500/20 group-hover:text-purple-300 transition-all duration-300">
+                          <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-purple-400/80 font-space-grotesk block">
+                            {method.label}
+                          </span>
+                          <span className="text-xs sm:text-sm font-medium text-white/90 group-hover:text-white transition-colors truncate block font-sans">
+                            {method.value}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:bg-purple-600 group-hover:border-purple-500 flex-shrink-0 ml-2.5 sm:ml-3 transition-all duration-300">
+                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Column (7 Cols) - Contact Form Card */}
+            <div ref={formCardRef} className="lg:col-span-7 w-full">
+              <div className="p-5 sm:p-8 md:p-10 [background:linear-gradient(45deg,#080b11,theme(colors.gray.900),#172033)_padding-box,conic-gradient(from_var(--border-angle),theme(colors.gray.600/.20)_80%,theme(colors.indigo.500)_86%,theme(colors.indigo.300)_90%,theme(colors.indigo.500)_94%,theme(colors.slate.600/.48))_border-box] rounded-2xl sm:rounded-3xl border border-transparent animate-border shadow-2xl">
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <Field
                       label="Name"
                       id="name"
@@ -274,19 +372,19 @@ const Contact = () => {
                   <div className="flex flex-col gap-1.5 text-left">
                     <label
                       htmlFor="message"
-                      className="text-xs font-semibold uppercase tracking-widest text-[11px] text-slate-400 font-sans"
+                      className="text-xs font-semibold uppercase tracking-wider text-[11px] text-slate-400 font-sans"
                     >
                       Message
                     </label>
                     <textarea
                       id="message"
-                      rows={5}
+                      rows={4}
                       {...register("message", {
                         required: "Message is required",
-                        minLength: { value: 20, message: "At least 20 characters" },
+                        minLength: { value: 10, message: "At least 10 characters" },
                       })}
-                      placeholder="Tell me about your project..."
-                      className="w-full resize-none px-4 py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none placeholder-slate-500 bg-white/[0.03] border border-white/[0.08] text-[#f1f5f9] font-sans"
+                      placeholder="Tell me about your project, timeline, or goals..."
+                      className="w-full resize-none px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl text-sm transition-all duration-200 focus:outline-none placeholder-slate-500 bg-white/[0.04] border border-white/[0.08] text-[#f1f5f9] font-sans"
                       style={{ lineHeight: 1.7 }}
                       onFocus={(e) => {
                         e.target.style.borderColor = "#8b5cf6";
@@ -309,30 +407,20 @@ const Contact = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="group relative cursor-pointer w-full py-4 rounded-xl font-semibold text-sm tracking-wide text-white flex items-center justify-center gap-2.5 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden bg-gradient-to-r from-purple-600 to-indigo-600 shadow-[0_10px_25px_-5px_rgba(124,58,237,0.3)] hover:shadow-[0_15px_30px_rgba(124,58,237,0.4)]"
-                    onMouseEnter={(e) => {
-                      if (!isSubmitting) {
-                        const el = e.currentTarget;
-                        el.style.transform = "translateY(-1px)";
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      const el = e.currentTarget;
-                      el.style.transform = "translateY(0)";
-                    }}
+                    className="group relative cursor-pointer w-full py-3.5 sm:py-4 rounded-xl font-semibold text-sm tracking-wide text-white flex items-center justify-center gap-2.5 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] overflow-hidden bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-500 hover:to-indigo-500 shadow-[0_10px_25px_-5px_rgba(124,58,237,0.35)] hover:shadow-[0_15px_30px_rgba(124,58,237,0.5)] border border-white/10 mt-2"
                   >
                     {isSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        Sending...
+                        <span>Sending message...</span>
                       </>
                     ) : (
                       <>
-                        <span className="relative z-10 flex items-center justify-center gap-2">
-                          Send Message{" "}
+                        <span className="relative z-10 flex items-center justify-center gap-2 font-space-grotesk font-bold">
+                          Send Message
                           <ArrowRight
                             size={16}
-                            className="group-hover:translate-x-1 transition-transform"
+                            className="group-hover:translate-x-1 transition-transform duration-300"
                           />
                         </span>
                         <span className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
@@ -342,20 +430,16 @@ const Contact = () => {
 
                   {/* Success Message */}
                   {submitSuccess && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-3 px-4 py-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 mt-4"
-                    >
-                      <span className="w-2 h-2 rounded-full flex-shrink-0 bg-emerald-500" />
-                      <p className="text-sm font-medium text-emerald-400 font-sans">
-                        Your message has been sent. I'll get back to you soon!
+                    <div className="flex items-center gap-3 px-4 py-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 mt-3 animate-in fade-in duration-300">
+                      <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-emerald-400 animate-pulse" />
+                      <p className="text-sm font-medium text-emerald-300 font-sans">
+                        Your message has been sent successfully! I&apos;ll get back to you shortly.
                       </p>
-                    </motion.div>
+                    </div>
                   )}
                 </form>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>

@@ -196,7 +196,8 @@ const VideoCard = ({
           <video
             ref={videoRef}
             src={card.video}
-            loop
+            loop={false}
+            onEnded={() => onPause()}
             playsInline
             preload="none"
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 pointer-events-none ${
@@ -230,7 +231,7 @@ const VideoCard = ({
 
       {/* Title & Role Info Below Video Box */}
       <div className="flex flex-col items-start px-1.5 text-left">
-        <h3 className="text-sm sm:text-base font-bold text-white font-orbitron tracking-tight truncate w-full group-hover/card:text-purple-300 transition-colors">
+        <h3 className="text-sm sm:text-base font-bold text-white font-space-grotesk tracking-tight truncate w-full group-hover/card:text-purple-300 transition-colors">
           {card.title}
         </h3>
         <p className="text-[11px] text-purple-300/80 font-sans tracking-wide mt-0.5">
@@ -249,14 +250,31 @@ export function VideoAccordion({
   const swiperRef = useRef<any>(null);
   const [activePlayingId, setActivePlayingId] = useState<string | number | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Stop slide autoplay whenever a video is playing OR when user hovers
+  React.useEffect(() => {
+    if (!swiperRef.current || !swiperRef.current.autoplay) return;
+    if (activePlayingId !== null || isHovered) {
+      swiperRef.current.autoplay.stop();
+    } else {
+      swiperRef.current.autoplay.start();
+    }
+  }, [activePlayingId, isHovered]);
 
   const handlePlayCard = useCallback((id: string | number) => {
     setActivePlayingId(id);
+    if (swiperRef.current?.autoplay) {
+      swiperRef.current.autoplay.stop();
+    }
   }, []);
 
   const handlePauseCard = useCallback(() => {
     setActivePlayingId(null);
-  }, []);
+    if (swiperRef.current?.autoplay && !isHovered) {
+      swiperRef.current.autoplay.start();
+    }
+  }, [isHovered]);
 
   const handleToggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
@@ -271,6 +289,18 @@ export function VideoAccordion({
 
   return (
     <div
+      onMouseEnter={() => {
+        setIsHovered(true);
+        if (swiperRef.current?.autoplay) {
+          swiperRef.current.autoplay.stop();
+        }
+      }}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        if (activePlayingId === null && swiperRef.current?.autoplay) {
+          swiperRef.current.autoplay.start();
+        }
+      }}
       className={`relative w-full max-w-full mx-auto flex flex-col gap-4 select-none ${className}`}
     >
       {/* Subtle ambient background glow (desktop only for max mobile FPS) */}
@@ -278,7 +308,7 @@ export function VideoAccordion({
       <div className="hidden md:block absolute top-1/2 right-0 -translate-y-1/2 w-[400px] h-[300px] bg-violet-600/15 rounded-full blur-[100px] pointer-events-none -z-10" />
 
       {/* Header Info & Navigation Controls */}
-      <div className="flex items-center justify-between px-2 sm:px-4 text-xs font-orbitron">
+      <div className="flex items-center justify-between px-2 sm:px-4 text-xs font-space-grotesk">
         <div className="flex items-center gap-2 text-purple-300/80">
           <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
           <span>✦ {displayList.length} Verified Video Reviews</span>
@@ -287,14 +317,20 @@ export function VideoAccordion({
         {/* Swiper Arrow Buttons */}
         <div className="flex items-center gap-2">
           <button
-            onClick={() => swiperRef.current?.slidePrev()}
+            onClick={() => {
+              handlePauseCard();
+              swiperRef.current?.slidePrev();
+            }}
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-purple-600/30 border border-white/10 text-white flex items-center justify-center transition-colors cursor-pointer active:scale-95"
             aria-label="Previous review"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
-            onClick={() => swiperRef.current?.slideNext()}
+            onClick={() => {
+              handlePauseCard();
+              swiperRef.current?.slideNext();
+            }}
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-purple-600/30 border border-white/10 text-white flex items-center justify-center transition-colors cursor-pointer active:scale-95"
             aria-label="Next review"
           >
@@ -309,7 +345,21 @@ export function VideoAccordion({
           onBeforeInit={(swiper) => {
             swiperRef.current = swiper;
           }}
-          onTouchStart={handleSlideOrTouch}
+          onTouchStart={() => {
+            handleSlideOrTouch();
+            if (swiperRef.current?.autoplay) {
+              swiperRef.current.autoplay.stop();
+            }
+          }}
+          onTouchEnd={() => {
+            if (activePlayingId === null && !isHovered && swiperRef.current?.autoplay) {
+              setTimeout(() => {
+                if (activePlayingId === null && !isHovered) {
+                  swiperRef.current?.autoplay?.start();
+                }
+              }, 1500);
+            }
+          }}
           onSlideChange={handleSlideOrTouch}
           modules={[Autoplay, Navigation]}
           loop={true}

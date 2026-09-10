@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cn } from "@/lib/utils";
 import { Sparkles, X, ArrowRight, FolderKanban, BookOpen, Menu, Home, Mail, MessageSquare, Briefcase, Send } from "lucide-react";
 import { usePreloader } from "../Preloader/PreloaderContext";
+import AppleDock from "./AppleDock";
 
 // Safe useLayoutEffect for Next.js (avoids SSR warnings)
 const useIsomorphicLayoutEffect =
@@ -30,7 +31,29 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [showNavbar, setShowNavbar] = useState(pathname !== "/");
-  const [isOverDark, setIsOverDark] = useState(false);
+  const [showMobileNavbar, setShowMobileNavbar] = useState(pathname !== "/");
+  // Mobile Bottom Navigation Bar: Hidden on Hero, smoothly slides in when entering About section
+  useEffect(() => {
+    if (pathname !== "/") {
+      setShowMobileNavbar(true);
+      return;
+    }
+
+    const checkMobileNav = () => {
+      const aboutEl = document.getElementById("about-section");
+      if (aboutEl) {
+        const rect = aboutEl.getBoundingClientRect();
+        // Smoothly visible when entering About section
+        setShowMobileNavbar(rect.top <= window.innerHeight * 0.85);
+      } else {
+        setShowMobileNavbar(window.scrollY > 200);
+      }
+    };
+
+    checkMobileNav();
+    window.addEventListener("scroll", checkMobileNav, { passive: true });
+    return () => window.removeEventListener("scroll", checkMobileNav);
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -71,97 +94,6 @@ const Navbar = () => {
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileLinksRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-
-  useIsomorphicLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const header = headerRef.current;
-      const isMobile = window.innerWidth < 768;
-      const isHome = pathname === "/";
-
-      // Initial state
-      gsap.set(header, {
-        yPercent: isHome ? (isMobile ? 100 : -100) : 0,
-        opacity: isHome ? 0 : 1,
-        bottom: isMobile ? "1rem" : "auto",
-        top: isMobile ? "auto" : "1rem",
-        pointerEvents: isHome ? "none" : "auto"
-      });
-
-      // Entry animation (only run if NOT homepage)
-      if (!isHome) {
-        gsap.to(header, {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: "power3.out"
-        });
-      }
-    }, headerRef);
-
-    return () => ctx.revert();
-  }, [pathname]);
-
-  // Animate Navbar in/out based on showNavbar state
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header || pathname !== "/") return;
-
-    const isMobile = window.innerWidth < 768;
-
-    if (showNavbar) {
-      gsap.to(header, {
-        yPercent: 0,
-        opacity: 1,
-        duration: 0.5,
-        ease: "power2.out",
-        overwrite: "auto",
-        pointerEvents: "auto"
-      });
-    } else {
-      gsap.to(header, {
-        yPercent: isMobile ? 100 : -100,
-        opacity: 0,
-        duration: 0.5,
-        ease: "power2.inOut",
-        overwrite: "auto",
-        pointerEvents: "none"
-      });
-    }
-  }, [showNavbar, pathname]);
-
-  // Dynamic ScrollTrigger to check if Navbar is scrolling over dark background sections
-  useEffect(() => {
-    if (pathname !== "/" || typeof window === "undefined") {
-      setIsOverDark(false);
-      return;
-    }
-
-    let triggers: ScrollTrigger[] = [];
-
-    const timer = setTimeout(() => {
-      const darkElements = Array.from(document.querySelectorAll("[data-dark-section='true']"));
-
-      darkElements.forEach((el) => {
-        const trigger = ScrollTrigger.create({
-          trigger: el,
-          start: () => window.innerWidth < 768 ? "top bottom-=80px" : "top 80px",
-          end: () => window.innerWidth < 768 ? "bottom bottom-=20px" : "bottom 20px",
-          onToggle: () => {
-            const anyActive = triggers.some((t) => t.isActive);
-            setIsOverDark(anyActive);
-          }
-        });
-        triggers.push(trigger);
-      });
-
-      ScrollTrigger.refresh();
-    }, 1000);
-
-    return () => {
-      clearTimeout(timer);
-      triggers.forEach((t) => t.kill());
-    };
-  }, [pathname]);
 
   // 2. Handle the "Sliding Pill" (Active State Animation)
   const moveIndicator = (element: HTMLElement | null) => {
@@ -323,6 +255,8 @@ const Navbar = () => {
         }
       `}</style>
 
+      {/* ── DESKTOP TOP NAVBAR COMMENTED OUT (USING BOTTOM APPLE DOCK) ── */}
+      {/*
       <header
         ref={headerRef}
         className="fixed top-4 left-0 right-0 z-[999] hidden md:flex justify-center w-full opacity-0"
@@ -346,7 +280,6 @@ const Navbar = () => {
               : "w-[92%] md:w-[560px] h-14 px-5 rounded-full bg-white/85 dark:bg-[#07070c]/90 backdrop-blur-2xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.15)]"
           )}
         >
-          {/* --- Logo Section (Menu / Bappy Switcher) --- */}
           <div
             className={cn(
               "flex-shrink-0 h-9 flex items-center relative transition-[width,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
@@ -355,7 +288,6 @@ const Navbar = () => {
                 : "w-[80px] justify-start"
             )}
           >
-            {/* "Menu" Text (Shown when collapsed) */}
             <span
               className={cn(
                 "absolute text-xs font-bold uppercase tracking-widest text-white font-sans whitespace-nowrap transition-all duration-300 ease-out",
@@ -367,7 +299,6 @@ const Navbar = () => {
               Menu
             </span>
 
-            {/* "Bappy" Cursive Logo (Shown when expanded) */}
             <TransitionLink
               href="/"
               className={cn(
@@ -383,7 +314,6 @@ const Navbar = () => {
             </TransitionLink>
           </div>
 
-          {/* --- Desktop Navigation --- */}
           <nav
             ref={navRef}
             className={cn(
@@ -427,10 +357,19 @@ const Navbar = () => {
           </nav>
         </div>
       </header>
+      */}
 
-      {/* === CLEAN & PREMIUM MOBILE BOTTOM DOCK (MOBILE ONLY) === */}
-      <nav className="fixed bottom-0 left-0 right-0 z-[999] md:hidden pointer-events-auto w-full bg-[#050508]/95 backdrop-blur-2xl rounded-t-[24px] pt-2 pb-3 px-2 shadow-[inset_0_2px_12px_rgba(139,92,246,0.35),inset_0_1px_0_rgba(167,139,250,0.4)] select-none">
-
+      {/* === FROSTED GLASS MOBILE BOTTOM DOCK (MOBILE ONLY - FIXED WHITE) === */}
+      <nav
+        className={cn(
+          "fixed bottom-0 left-0 right-0 z-[999] md:hidden w-full backdrop-blur-2xl rounded-t-[24px] pt-2 pb-3 px-2 select-none",
+          "transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu",
+          showMobileNavbar
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : "translate-y-[120%] opacity-0 pointer-events-none",
+          "bg-white/90 border-t border-black/[0.08] shadow-[0_-4px_20px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.9)]"
+        )}
+      >
         <div className="grid grid-cols-5 items-center justify-items-center w-full max-w-md mx-auto relative">
 
           {/* Item 1: Home */}
@@ -442,14 +381,16 @@ const Navbar = () => {
               className={cn(
                 "w-5 h-5 transition-all duration-300 group-active:scale-90",
                 pathname === "/"
-                  ? "text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.8)]"
-                  : "text-gray-400 group-hover:text-white"
+                  ? "text-violet-600 drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]"
+                  : "text-zinc-500 hover:text-zinc-900"
               )}
             />
             <span
               className={cn(
                 "text-[10px] font-semibold tracking-wider font-sans mt-1 transition-colors duration-300",
-                pathname === "/" ? "text-white font-bold" : "text-gray-400 group-hover:text-white"
+                pathname === "/"
+                  ? "text-violet-600 font-bold"
+                  : "text-zinc-500 group-hover:text-zinc-900"
               )}
             >
               Home
@@ -465,14 +406,16 @@ const Navbar = () => {
               className={cn(
                 "w-5 h-5 transition-all duration-300 group-active:scale-90",
                 pathname.startsWith("/projects")
-                  ? "text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.8)]"
-                  : "text-gray-400 group-hover:text-white"
+                  ? "text-violet-600 drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]"
+                  : "text-zinc-500 hover:text-zinc-900"
               )}
             />
             <span
               className={cn(
                 "text-[10px] font-semibold tracking-wider font-sans mt-1 transition-colors duration-300",
-                pathname.startsWith("/projects") ? "text-white font-bold" : "text-gray-400 group-hover:text-white"
+                pathname.startsWith("/projects")
+                  ? "text-violet-600 font-bold"
+                  : "text-zinc-500 group-hover:text-zinc-900"
               )}
             >
               Projects
@@ -481,11 +424,11 @@ const Navbar = () => {
 
           {/* Item 3: Center Raised Glowing Contact Button */}
           <div className="relative -top-5 flex flex-col items-center justify-center z-20">
-            <div className="p-1 rounded-2xl bg-[#050508] border border-white/15 shadow-[0_0_20px_rgba(139,92,246,0.4)]">
+            <div className="p-1 rounded-2xl border transition-colors duration-300 bg-white border-black/10 shadow-[0_8px_25px_rgba(139,92,246,0.3)]">
               <div className="p-[2px] rounded-xl bg-gradient-to-tr from-[#6c2bd9] via-[#8b5cf6] to-[#a78bfa] shadow-[0_0_15px_rgba(139,92,246,0.6)]">
                 <TransitionLink
                   href="/contact"
-                  className="w-12 h-12 rounded-[14px] bg-gradient-to-b from-[#161824] to-[#06060a] flex items-center justify-center active:scale-95 transition-transform group"
+                  className="w-12 h-12 rounded-[14px] bg-gradient-to-b from-violet-600 via-indigo-600 to-indigo-700 flex items-center justify-center active:scale-95 transition-transform group"
                   aria-label="Contact Me"
                 >
                   <MessageSquare className="w-6 h-6 text-white fill-white/20 transition-transform duration-300 group-hover:scale-110" />
@@ -503,14 +446,16 @@ const Navbar = () => {
               className={cn(
                 "w-5 h-5 transition-all duration-300 group-active:scale-90",
                 pathname.startsWith("/blogs")
-                  ? "text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.8)]"
-                  : "text-gray-400 group-hover:text-white"
+                  ? "text-violet-600 drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]"
+                  : "text-zinc-500 hover:text-zinc-900"
               )}
             />
             <span
               className={cn(
                 "text-[10px] font-semibold tracking-wider font-sans mt-1 transition-colors duration-300",
-                pathname.startsWith("/blogs") ? "text-white font-bold" : "text-gray-400 group-hover:text-white"
+                pathname.startsWith("/blogs")
+                  ? "text-violet-600 font-bold"
+                  : "text-zinc-500 group-hover:text-zinc-900"
               )}
             >
               Blogs
@@ -522,8 +467,12 @@ const Navbar = () => {
             onClick={openMobileMenu}
             className="flex flex-col items-center justify-center py-1 group cursor-pointer w-full"
           >
-            <Menu className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors duration-300 group-active:scale-90" />
-            <span className="text-[10px] font-semibold tracking-wider font-sans mt-1 text-gray-400 group-hover:text-white transition-colors duration-300">
+            <Menu
+              className="w-5 h-5 transition-colors duration-300 group-active:scale-90 text-zinc-500 group-hover:text-zinc-900"
+            />
+            <span
+              className="text-[10px] font-semibold tracking-wider font-sans mt-1 transition-colors duration-300 text-zinc-500 group-hover:text-zinc-900"
+            >
               More
             </span>
           </button>
@@ -594,6 +543,9 @@ const Navbar = () => {
           </button>
         </div>
       </div>
+
+      {/* === DESKTOP APPLE DOCK NAVIGATION (macOS Proximity Magnification) === */}
+      <AppleDock />
     </>
   );
 };

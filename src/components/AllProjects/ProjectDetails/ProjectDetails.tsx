@@ -18,6 +18,7 @@ import {
 } from "react-icons/fi";
 import { useState, useRef } from "react";
 import { useGetProjectQuery } from "@/components/redux/features/projects/adminApi";
+import { MaskText } from "@/components/MaskText";
 
 
 const ProjectDetails = ({ id }: { id: any }) => {
@@ -84,13 +85,16 @@ const ProjectDetails = ({ id }: { id: any }) => {
         <div className="space-y-16">
           <div className="   flex flex-col justify-end container mx-auto ">
             <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               className="space-y-6"
             >
-              <h1 className="text-5xl md:text-6xl font-bold max-w-4xl">
-                {project.projectName}
-              </h1>
+              <MaskText
+                phrases={[project.projectName]}
+                tag="h1"
+                lineClassName="text-5xl md:text-6xl font-bold max-w-4xl"
+                delay={0.05}
+              />
               <div className="flex gap-4">
                 {project.liveProjectLink && (
                   <motion.a
@@ -119,15 +123,21 @@ const ProjectDetails = ({ id }: { id: any }) => {
           </div>
           {/* Project Overview */}
           <section className="space-y-8">
-            <div className="flex items-center gap-4 mb-12">
+            <div className="flex items-center gap-4 mb-8">
               <div className="w-2 h-8 bg-[#6c2bd9] rounded-full" />
-              <h2 className="text-3xl font-semibold text-neutral-900 dark:text-neutral-100">
-                Project Overview
-              </h2>
+              <MaskText
+                phrases={["Project Overview"]}
+                tag="h2"
+                lineClassName="text-3xl font-semibold text-neutral-900 dark:text-neutral-100"
+                delay={0.05}
+              />
             </div>
-            <p className="text-lg text-neutral-600 leading-relaxed max-w-3xl dark:text-neutral-300">
-              {project.projectDescription}
-            </p>
+            <MaskText
+              phrases={[project.projectDescription]}
+              tag="p"
+              lineClassName="text-lg text-neutral-600 leading-relaxed max-w-3xl dark:text-neutral-300"
+              delay={0.15}
+            />
           </section>
 
           {/* Key Features */}

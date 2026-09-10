@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { GlassmorphicCard } from "../glassmorphic-card";
 // import { SkillSphere } from "../skill-sphere";
 import NexusOrb from "../orbbitingCircleAnimation";
+import { MaskText } from "../MaskText";
+import { Code2 } from "lucide-react";
 
 const Skills = () => {
   const targetRef = useRef(null);
@@ -112,21 +114,21 @@ const Skills = () => {
         </div>
 
         <div className="container mx-auto px-2 sm:px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col gap-2 items-center text-center mb-16"
-          >
-            <span className="text-[#6c2bd9] text-sm font-medium uppercase tracking-wider">
-              My Expertise
-            </span>
-            <h2 className="text-4xl md:text-5xl font-bold">
-              Technical Proficiency
-            </h2>
+          <div className="flex flex-col gap-2 items-center text-center mb-16">
+            <div className="overflow-hidden">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-space-grotesk">
+                <Code2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                <span>My Expertise</span>
+              </div>
+            </div>
+            <MaskText
+              phrases={["Technical Proficiency"]}
+              tag="h2"
+              lineClassName="text-4xl md:text-5xl font-bold text-center"
+              delay={0.05}
+            />
             <div className="w-16 h-1 bg-[#6c2bd9]/50 rounded-full mt-4" />
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* <motion.div

@@ -218,7 +218,7 @@ export const ScrollTimeline = ({
         <span className="text-[#6c2bd9] text-sm font-medium uppercase tracking-wider font-orbitron">
           My Coding journey
         </span>
-        <h2 className="text-4xl text-black dark:text-white md:text-5xl font-bold font-orbitron">
+        <h2 className="text-4xl text-black dark:text-white md:text-5xl font-bold font-space-grotesk">
 
           Experience
         </h2>

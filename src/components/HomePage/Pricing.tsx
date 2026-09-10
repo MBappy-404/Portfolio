@@ -3,8 +3,9 @@
 import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Check, X, Sparkles } from "lucide-react";
+import { Check, X, Sparkles, Zap } from "lucide-react";
 import { Orbitron } from "next/font/google";
+import { MaskText } from "../MaskText";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -99,12 +100,10 @@ export default function PricingSection() {
       if (headerRef.current) {
         gsap.fromTo(
           headerRef.current,
-          { opacity: 0, y: 40 },
+          { opacity: 0 },
           {
             opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: "power3.out",
+            duration: 0.5,
             scrollTrigger: {
               trigger: headerRef.current,
               start: "top 88%",
@@ -144,7 +143,7 @@ export default function PricingSection() {
     <section
       id="pricing"
       ref={containerRef}
-      className={`relative  py-32 px-2 md:px-6 overflow-hidden bg-slate-50 text-slate-900 ${orbitron.variable}`}
+      className={`relative py-16 sm:py-24 md:py-32 px-4 sm:px-6 overflow-hidden bg-slate-50 text-slate-900 ${orbitron.variable}`}
     >
       {/* Optimized Background Lighting Effects */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
@@ -157,26 +156,37 @@ export default function PricingSection() {
         {/* Section Header */}
         <div
           ref={headerRef}
-          className="flex flex-col gap-2 items-center text-center mb-20 max-w-2xl mx-auto opacity-0"
+          className="flex flex-col gap-2 items-center text-center mb-12 sm:mb-20 max-w-2xl mx-auto"
         >
-          <span className="text-[#6c2bd9] text-sm font-medium uppercase tracking-wider font-orbitron">
-            Pricing Packages
-          </span>
-          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 font-orbitron">
-            Flexible Service Pricing
-          </h2>
-          <div className="w-16 h-1 bg-[#6c2bd9]/50 rounded-full mt-4" />
-          <p className="text-slate-500 font-sans text-sm md:text-base leading-relaxed mt-2">
-            Get transparent, value-driven pricing. Every plan includes clean
-            code architecture, pixel-perfect layout responsiveness, and modern
-            development standards.
-          </p>
+          <div className="overflow-hidden">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-space-grotesk">
+              <Zap className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <span>Pricing Packages</span>
+            </div>
+          </div>
+          <MaskText
+            phrases={["Flexible Service Pricing"]}
+            tag="h2"
+            lineClassName="text-2xl sm:text-4xl md:text-5xl font-bold text-slate-900 font-space-grotesk text-center"
+            delay={0.05}
+          />
+          <div className="w-14 sm:w-16 h-1 bg-[#6c2bd9]/50 rounded-full mt-3 sm:mt-4" />
+          <MaskText
+            phrases={[
+              "Get transparent, value-driven pricing. Every plan includes clean",
+              "code architecture, pixel-perfect layout responsiveness, and modern",
+              "development standards.",
+            ]}
+            tag="p"
+            lineClassName="text-slate-500 font-sans text-xs sm:text-sm md:text-base leading-relaxed text-center"
+            delay={0.15}
+          />
         </div>
 
         {/* Pricing Cards Grid */}
         <div
           ref={gridRef}
-          className="pricing-grid grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch"
+          className="pricing-grid grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch"
         >
           {pricingPlans.map((plan, index) => {
             return (
@@ -193,7 +203,7 @@ export default function PricingSection() {
                 )}
 
                 <div
-                  className={`flex-1 relative rounded-3xl p-8 flex flex-col justify-between border transition-all duration-300 overflow-hidden bg-white ${plan.isPopular
+                  className={`flex-1 relative rounded-2xl sm:rounded-3xl p-6 sm:p-8 flex flex-col justify-between border transition-all duration-300 overflow-hidden bg-white ${plan.isPopular
                     ? "border-purple-500 shadow-[0_15px_40px_-5px_rgba(168,85,247,0.14)] z-10"
                     : "border-slate-200/80 hover:border-purple-400/50 shadow-xl hover:shadow-2xl"
                     }`}
@@ -205,15 +215,15 @@ export default function PricingSection() {
 
                   {/* Plan Info */}
                   <div>
-                    <h3 className="text-xl font-bold uppercase tracking-wide text-slate-800 mb-2 font-orbitron">
+                    <h3 className="text-xl font-bold uppercase tracking-wide text-slate-800 mb-2 font-space-grotesk">
                       {plan.name}
                     </h3>
                     <p className="text-slate-500 text-xs font-sans mb-8">
                       {plan.description}
                     </p>
 
-                    <div className="flex items-baseline gap-1 mb-8 font-orbitron">
-                      <span className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-700">
+                    <div className="flex items-baseline gap-1 mb-8 font-space-grotesk">
+                      <span className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-700">
                         {plan.price}
                       </span>
                       {plan.pricePeriod && (

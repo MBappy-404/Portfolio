@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Orbitron, Inter } from "next/font/google";
 import { toast } from "sonner";
+import { MaskText } from "../MaskText";
 
 const orbitron = Orbitron({
   subsets: ["latin"],
@@ -158,7 +159,7 @@ const FeaturedCard = ({ blog }: { blog: any }) => {
             </div>
 
             {/* Title */}
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-[1.2] tracking-tight group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors duration-300 font-orbitron">
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-[1.2] tracking-tight group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors duration-300 font-space-grotesk">
               {blog?.title}
             </h3>
 
@@ -280,7 +281,7 @@ const BlogCard = ({ blog, index }: { blog: any; index: number }) => {
           </div>
 
           {/* Title */}
-          <h3 className="text-lg font-extrabold text-slate-900 dark:text-white leading-snug tracking-tight line-clamp-2 group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors duration-200 font-orbitron">
+          <h3 className="text-lg font-extrabold text-slate-900 dark:text-white leading-snug tracking-tight line-clamp-2 group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors duration-200 font-space-grotesk">
             {blog?.title}
           </h3>
 
@@ -410,20 +411,23 @@ const BlogsPage = () => {
             </div>
 
             {/* Headline */}
-            <h1
-              className="text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-[0.95]"
-              style={{ fontFamily: "var(--font-orbitron), sans-serif" }}
-            >
-              My{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-500 to-cyan-500">
-                Blogs.
-              </span>
-            </h1>
+            <MaskText
+              phrases={["My Blogs."]}
+              tag="h1"
+              lineClassName="text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-[0.95] font-space-grotesk"
+              delay={0.05}
+            />
 
             {/* Subtitle */}
-            <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg max-w-lg leading-relaxed font-inter">
-              Deep dives, practical tutorials, and architectural insights from real-world engineering and UI design.
-            </p>
+            <MaskText
+              phrases={[
+                "Deep dives, practical tutorials, and architectural insights",
+                "from real-world engineering and UI design.",
+              ]}
+              tag="p"
+              lineClassName="text-slate-600 dark:text-slate-400 text-base md:text-lg max-w-lg leading-relaxed font-sans"
+              delay={0.15}
+            />
 
             {/* Interactive Topic Pills */}
             <div className="flex flex-wrap gap-2.5 mt-2 text-xs font-semibold text-slate-700 dark:text-slate-300">

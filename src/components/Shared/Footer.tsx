@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import React from "react";
 import TransitionLink from "../Preloader/TransitionLink";
 import {
   Github,
@@ -11,19 +10,11 @@ import {
   Twitter,
   ArrowUpRight,
   ArrowUp,
-  Globe,
-  Send,
 } from "lucide-react";
-import { Orbitron } from "next/font/google";
-
-const orbitron = Orbitron({
-  subsets: ["latin"],
-  variable: "--font-orbitron",
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
 
 const navLinks = [
   { name: "Home", href: "/" },
+  { name: "About", href: "/#about-section" },
   { name: "Projects", href: "/projects" },
   { name: "Blogs", href: "/blogs" },
   { name: "Contact", href: "/contact" },
@@ -32,153 +23,97 @@ const navLinks = [
 const socialLinks = [
   {
     name: "LinkedIn",
-    href: "https://www.linkedin.com/in/dev-saroarjahan/",
+    href: "https://www.linkedin.com/in/saroar-jahan-bappy",
     icon: Linkedin,
-    handle: "in/dev-saroarjahan",
+    handle: "in/saroar-jahan-bappy",
+    color: "hover:border-blue-500/40 hover:shadow-[0_0_15px_rgba(59,130,246,0.12)]",
+    iconBg: "bg-blue-500/10 text-blue-400 group-hover:bg-blue-600 group-hover:text-white",
   },
   {
     name: "GitHub",
     href: "https://github.com/MBappy-404",
     icon: Github,
     handle: "@MBappy-404",
+    color: "hover:border-purple-500/40 hover:shadow-[0_0_15px_rgba(168,85,247,0.12)]",
+    iconBg: "bg-purple-500/10 text-purple-400 group-hover:bg-purple-600 group-hover:text-white",
   },
   {
     name: "Facebook",
     href: "https://www.facebook.com/dev.saroarjahan",
     icon: Facebook,
-    handle: "fb.com/dev.saroarjahan",
+    handle: "dev.saroarjahan",
+    color: "hover:border-indigo-500/40 hover:shadow-[0_0_15px_rgba(99,102,241,0.12)]",
+    iconBg: "bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white",
   },
   {
     name: "X (Twitter)",
     href: "https://x.com/dev_saroarjahan",
     icon: Twitter,
     handle: "@dev_saroarjahan",
+    color: "hover:border-sky-500/40 hover:shadow-[0_0_15px_rgba(14,165,233,0.12)]",
+    iconBg: "bg-sky-500/10 text-sky-400 group-hover:bg-sky-500 group-hover:text-white",
   },
   {
     name: "Email",
     href: "mailto:muhammadbappy989@gmail.com",
     icon: Mail,
     handle: "muhammadbappy989@gmail.com",
+    color: "hover:border-emerald-500/40 hover:shadow-[0_0_15px_rgba(16,185,129,0.12)]",
+    iconBg: "bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white",
   },
 ];
 
 const Footer = () => {
-  const [time, setTime] = useState<string>("");
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setTime(
-        now.toLocaleTimeString("en-US", {
-          timeZone: "Asia/Dhaka",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <footer className="relative bg-[#050509] text-white border-t border-white/10 overflow-hidden select-none">
-      {/* Background Decorative Glows */}
-      <div className="pointer-events-none absolute top-0 left-1/4 -translate-y-1/2 w-[500px] h-[300px] bg-violet-600/10 rounded-full blur-[140px]" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 translate-y-1/2 w-[500px] h-[300px] bg-indigo-600/10 rounded-full blur-[140px]" />
+    <footer className="relative bg-[#060713] text-white border-t border-purple-500/20 overflow-hidden select-none">
+      {/* ── Top Neon Accent Line ── */}
+      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500/60 to-transparent z-20" />
 
-      <div className="max-w-[1400px] mx-auto px-2 sm:px-8 lg:px-12 pt-16 pb-12">
-        {/* === TOP CALL TO ACTION SECTION === */}
-        <div className="relative rounded-3xl p-5 sm:p-12 md:p-16 mb-16 bg-gradient-to-b from-[#111222]/80 via-[#0a0b14]/90 to-[#05050a] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden">
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                Available for New Opportunities
-              </div>
-              <h2
-                className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight"
-                style={{ fontFamily: "var(--font-orbitron), sans-serif" }}
-              >
-                Let’s create something{" "}
-                <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
-                  extraordinary
-                </span>{" "}
-                together.
-              </h2>
-              <p className="text-gray-400 text-base sm:text-lg mt-4 max-w-xl">
-                Have a project in mind, an idea to discuss, or just want to connect? Let’s build something impactful.
-              </p>
-            </div>
+      {/* ── Dot Grid Pattern Overlay (Aceternity UI Signature Vibe) ── */}
+      <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] opacity-40 z-0" />
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
-              <TransitionLink
-                href="/contact"
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#6c2bd9] via-[#7c3aed] to-[#4f46e5] text-white font-bold text-base shadow-[0_0_25px_rgba(108,43,217,0.5)] hover:shadow-[0_0_35px_rgba(108,43,217,0.8)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 group"
-              >
-                <span>Get In Touch</span>
-                <Send className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </TransitionLink>
+      {/* ── Atmospheric Ambient Glows (Prevents pitch-black look) ── */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[650px] h-[220px] bg-purple-600/15 rounded-full blur-[130px]" />
+        <div className="absolute bottom-0 right-[10%] w-[450px] h-[300px] bg-indigo-600/10 rounded-full blur-[140px]" />
+        <div className="absolute bottom-0 left-[10%] w-[400px] h-[280px] bg-purple-900/10 rounded-full blur-[130px]" />
+      </div>
 
-              <a
-                href="mailto:muhammadbappy989@gmail.com"
-                className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white font-medium text-base transition-all flex items-center justify-center gap-2"
-              >
-                <Mail className="w-4 h-4 text-[#a78bfa]" />
-                <span>Copy Email</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* === MAIN FOOTER COLUMNS === */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12 pb-14 border-b border-white/10">
-          {/* Column 1: Brand & Bio (2 cols wide on LG) */}
-          <div className="lg:col-span-2 flex flex-col justify-between">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pt-14 pb-10 relative z-10">
+        {/* ── MAIN 3-COLUMN FOOTER ── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/[0.08]">
+          {/* Column 1: Brand Info (5 cols on LG) */}
+          <div className="lg:col-span-5 flex flex-col space-y-4">
             <div>
-              <TransitionLink href="/" className="inline-block group mb-4">
-                <span className="signature-logo text-4xl font-bold bg-gradient-to-r from-violet-400 via-purple-300 to-indigo-400 bg-clip-text text-transparent group-hover:scale-105 transition-transform duration-300 inline-block">
-                  Bappy
+              <TransitionLink href="/" className="inline-block group mb-3">
+                <span className="text-3xl sm:text-4xl font-extrabold font-space-grotesk bg-gradient-to-r from-white via-purple-200 to-indigo-300 bg-clip-text text-transparent group-hover:scale-105 transition-transform duration-300 inline-block tracking-tight">
+                  Bappy<span className="text-purple-400">.</span>
                 </span>
               </TransitionLink>
-              <p className="text-gray-400 text-sm leading-relaxed max-w-sm">
-                Full-Stack Web Developer & UI/UX Specialist crafting high-performance, immersive digital experiences with modern web technologies.
+              <p className="text-slate-400 text-sm leading-relaxed max-w-sm font-sans">
+                Full-Stack Software Engineer & UI Specialist building fast, accessible, and high-impact web applications.
               </p>
-            </div>
-
-            {/* Live Clock / Location Pill */}
-            <div className="mt-6 inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white/[0.03] border border-white/10 w-fit">
-              <Globe className="w-4 h-4 text-violet-400 animate-spin-slow" />
-              <div className="text-xs">
-                <span className="text-gray-400">Dhaka, Bangladesh: </span>
-                <span className="font-mono text-violet-300 font-semibold">{time || "00:00:00"}</span>
-              </div>
             </div>
           </div>
 
-          {/* Column 2: Navigation Links (1 col wide on LG) */}
-          <div className="lg:col-span-1">
-            <h3
-              className="text-xs font-bold uppercase tracking-widest text-gray-300 mb-5 flex items-center gap-2"
-              style={{ fontFamily: "var(--font-orbitron), sans-serif" }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+          {/* Column 2: Quick Navigation (2 cols on LG) */}
+          <div className="lg:col-span-2">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-300 mb-4 flex items-center gap-2 font-space-grotesk">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
               Navigation
-            </h3>
-            <ul className="space-y-3.5 text-sm">
+            </h4>
+            <ul className="space-y-2.5 text-sm font-sans">
               {navLinks.map((link) => (
-                <li key={link.href}>
+                <li key={link.name}>
                   <TransitionLink
                     href={link.href}
-                    className="text-gray-400 hover:text-white transition-colors duration-200 flex items-center gap-2 group py-0.5"
+                    className="text-slate-400 hover:text-white transition-colors duration-200 flex items-center gap-2 group py-0.5"
                   >
-                    <span className="h-px w-0 bg-violet-400 transition-all duration-300 group-hover:w-3" />
+                    <span className="h-px w-0 bg-purple-400 transition-all duration-300 group-hover:w-2.5" />
                     <span>{link.name}</span>
                   </TransitionLink>
                 </li>
@@ -186,16 +121,13 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Column 3: Social Links & Connect (2 cols wide on LG) */}
-          <div className="lg:col-span-2">
-            <h3
-              className="text-xs font-bold uppercase tracking-widest text-gray-300 mb-5 flex items-center gap-2"
-              style={{ fontFamily: "var(--font-orbitron), sans-serif" }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+          {/* Column 3: Social & Connect Cards (5 cols on LG) */}
+          <div className="lg:col-span-5">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-300 mb-4 flex items-center gap-2 font-space-grotesk">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
               Connect With Me
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
               {socialLinks.map((social) => {
                 const Icon = social.icon;
                 return (
@@ -204,18 +136,22 @@ const Footer = () => {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-3 rounded-2xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-violet-500/30 text-gray-400 hover:text-white transition-all flex items-center justify-between group"
+                    className={`p-2.5 sm:p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.07] text-slate-400 hover:text-white transition-all duration-300 flex items-center justify-between group cursor-pointer hover:-translate-y-0.5 ${social.color}`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 group-hover:scale-110 group-hover:bg-violet-500/20 transition-all flex-shrink-0">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300 flex-shrink-0 ${social.iconBg}`}>
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-gray-200 group-hover:text-white transition-colors">{social.name}</p>
-                        <p className="text-[11px] text-gray-500 truncate group-hover:text-gray-400 transition-colors">{social.handle}</p>
+                        <p className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors font-sans">
+                          {social.name}
+                        </p>
+                        <p className="text-[10px] text-slate-400 truncate group-hover:text-slate-300 transition-colors font-sans">
+                          {social.handle}
+                        </p>
                       </div>
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-violet-400 flex-shrink-0 ml-1" />
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all text-purple-400 flex-shrink-0 ml-1" />
                   </a>
                 );
               })}
@@ -223,23 +159,38 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* === BOTTOM BAR (COPYRIGHT & BACK TO TOP) === */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        {/* ── BOTTOM BAR (COPYRIGHT & BACK TO TOP) ── */}
+        <div className="pt-6 pb-4 sm:pb-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-sans border-b border-white/[0.04]">
           <div className="flex items-center gap-2">
             <span>© {new Date().getFullYear()} Saroar Jahan Bappy.</span>
-            <span className="hidden sm:inline">•</span>
-            <span className="hidden sm:inline">All rights reserved.</span>
+            <span>•</span>
+            <span>All rights reserved.</span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div>
             <button
               onClick={scrollToTop}
-              className="px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-all flex items-center gap-2 cursor-pointer active:scale-95 group"
+              className="px-4 py-2 rounded-full bg-white/[0.04] hover:bg-purple-600/20 border border-white/10 hover:border-purple-500/40 text-slate-300 hover:text-white transition-all flex items-center gap-2 cursor-pointer active:scale-95 group shadow-sm"
+              title="Scroll smoothly back to top"
             >
-              <span>Back to Top</span>
-              <ArrowUp className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 text-violet-400" />
+              <span className="font-medium">Back to Top</span>
+              <ArrowUp className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 text-purple-400" />
             </button>
           </div>
+        </div>
+
+        {/* ── ACETERNITY UI STYLE SIGNATURE BIG TEXT: BAPPY ── */}
+        <div className="pointer-events-none relative mx-auto -mb-[8%] sm:-mb-[9%] md:-mb-[10%] lg:-mb-[11%] flex max-w-[1400px] items-center justify-center gap-2 px-4 pb-2 text-center select-none overflow-hidden">
+          {/* Ambient glow behind the text */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[75%] h-[140px] bg-purple-600/15 blur-[120px] rounded-full pointer-events-none" />
+
+          {/* Giant Typography */}
+          <div className="animate-[pulse_6s_infinite] relative text-[5.5rem] xs:text-[7rem] sm:text-[11rem] md:text-[15rem] lg:text-[19rem] xl:text-[23rem] 2xl:text-[27rem] font-black tracking-tighter uppercase font-space-grotesk leading-none text-transparent bg-clip-text bg-gradient-to-b from-white/[0.22] via-purple-300/[0.10] to-transparent drop-shadow-[0_15px_35px_rgba(168,85,247,0.12)] selection:bg-transparent">
+            BAPPY
+          </div>
+
+          {/* Bottom gradient fade-out line to merge seamlessly with bottom edge */}
+          <div className="absolute bottom-0 left-0 z-20 h-[32%] w-full bg-gradient-to-b from-transparent via-[#060713]/80 to-[#060713]" />
         </div>
       </div>
     </footer>

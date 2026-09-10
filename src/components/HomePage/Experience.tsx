@@ -12,6 +12,7 @@ import {
 import { Orbitron, Inter } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MaskText } from "../MaskText";
 
 const orbitron = Orbitron({
   subsets: ["latin"],
@@ -94,49 +95,16 @@ const Experience = () => {
   const mainLineRef = useRef<HTMLDivElement>(null);
   const pointerHeadRef = useRef<HTMLDivElement>(null);
 
-  // Smooth 3D tilt on card hover
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (window.innerWidth < 1024) return;
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const xPercent = (x / rect.width - 0.5) * 100;
-    const yPercent = (y / rect.height - 0.5) * 100;
-
-    gsap.to(card, {
-      rotateY: (xPercent / 50) * 2,
-      rotateX: (yPercent / 50) * -2,
-      duration: 0.35,
-      ease: "power2.out",
-      transformPerspective: 1000,
-      overwrite: "auto",
-    });
-  };
-
-  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-    const card = e.currentTarget;
-    gsap.to(card, {
-      rotateY: 0,
-      rotateX: 0,
-      duration: 0.5,
-      ease: "power2.out",
-      overwrite: "auto",
-    });
-  };
-
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       // 1. Header Entrance
       if (headerRef.current) {
         gsap.fromTo(
           headerRef.current,
-          { opacity: 0, y: 40 },
+          { opacity: 0 },
           {
             opacity: 1,
-            y: 0,
-            duration: 0.85,
-            ease: "power3.out",
+            duration: 0.5,
             scrollTrigger: {
               trigger: headerRef.current,
               start: "top 85%",
@@ -211,15 +179,13 @@ const Experience = () => {
           jobNode,
           {
             backgroundColor: isDark ? "#121324" : "#f1f5f9",
-            borderColor: isDark ? "rgba(168, 85, 247, 0.3)" : "#cbd5e1",
+            borderColor: isDark ? "rgba(99, 102, 241, 0.3)" : "rgba(99, 102, 241, 0.35)",
             scale: 0.95,
-            boxShadow: "0 0 0 rgba(99, 102, 241, 0)",
           },
           {
             backgroundColor: "#6366f1",
-            borderColor: "#a5b4fc",
-            scale: 1.15,
-            boxShadow: "0 0 20px rgba(99, 102, 241, 0.6)",
+            borderColor: "#6366f1",
+            scale: 1.1,
             duration: 0.16,
             ease: "power2.out",
           }
@@ -252,33 +218,18 @@ const Experience = () => {
           );
         }
 
-        // Step 3: THEN as line touches card, card border & smooth background color fills
-        if (cardBox) {
-          rowTl.fromTo(
-            cardBox,
-            {
-              borderColor: isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(226, 232, 240, 0.8)",
-            },
-            {
-              borderColor: isDark ? "rgba(165, 180, 252, 0.45)" : "rgba(99, 102, 241, 0.45)",
-              duration: 0.5,
-              ease: "power1.out",
-            },
-            ">"
-          );
-        }
-
+        // Step 3: THEN as line touches card, rich translucent primary tint expands across the card
         if (colorFillLayer) {
           rowTl.fromTo(
             colorFillLayer,
-            { scale: 0, opacity: 0.3 },
+            { scale: 0, opacity: 0 },
             {
               scale: 1,
               opacity: 1,
-              duration: 0.95,
+              duration: 0.85,
               ease: "power1.out",
             },
-            "<"
+            ">"
           );
         }
       });
@@ -291,7 +242,7 @@ const Experience = () => {
     <section
       id="experience"
       ref={containerRef}
-      className={`relative w-full py-28 md:py-40 px-2 sm:px-6 lg:px-10 overflow-hidden transition-colors duration-300 bg-white dark:bg-[#060610] ${orbitron.className} ${inter.variable}`}
+      className={`relative w-full pt-10 pb-20 sm:pt-16 sm:pb-28 md:py-40 px-4 sm:px-6 lg:px-10 overflow-hidden transition-colors duration-300 bg-white dark:bg-[#060610] ${inter.variable}`}
     >
       {/* Ambient background glows (Optimized for mobile FPS) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
@@ -304,44 +255,54 @@ const Experience = () => {
         {/* SECTION HEADER */}
         <div
           ref={headerRef}
-          className="mb-20 md:mb-28 flex flex-col gap-2 items-center text-center max-w-2xl mx-auto opacity-0"
+          className="mb-12 sm:mb-20 md:mb-28 flex flex-col gap-2 items-center text-center max-w-2xl mx-auto"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-[#4f46e5] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-orbitron mb-1">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-            <span>Career Milestones</span>
+          <div className="overflow-hidden">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-space-grotesk">
+              <Briefcase className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <span>Career Milestones</span>
+            </div>
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white font-orbitron tracking-tight">
-            Work Experience
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mt-3" />
-          <p className="text-slate-600 dark:text-zinc-400 font-sans text-sm md:text-base leading-relaxed mt-2">
-            Scroll through my engineering journey, leadership milestones, and
-            technical achievements.
-          </p>
+          <MaskText
+            phrases={["Work Experience"]}
+            tag="h2"
+            lineClassName="text-3xl sm:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white font-space-grotesk tracking-tight text-center"
+            delay={0.05}
+          />
+          <div className="w-20 h-1 bg-[#6366F1] rounded-full mt-3" />
+          <MaskText
+            phrases={[
+              "Scroll through my engineering journey, leadership milestones, and",
+              "technical achievements.",
+            ]}
+            tag="p"
+            lineClassName="text-slate-600 dark:text-zinc-400 font-sans text-sm md:text-base leading-relaxed text-center"
+            delay={0.15}
+          />
         </div>
 
         {/* TIMELINE CIRCUIT STAGE */}
         <div ref={stageRef} className="relative w-full">
           {/* Central Base Line */}
-          <div className="absolute left-6 lg:left-1/2 top-0 bottom-0 -translate-x-1/2 w-[2px] bg-slate-200 dark:bg-purple-950/40" />
+          <div className="absolute left-6 lg:left-1/2 top-0 bottom-0 -translate-x-1/2 w-[2px] bg-[#6366F1]/20 dark:bg-[#6366F1]/30" />
 
-          {/* Central Laser Beam (Progressive 1:1 Scroll Scrub, Clean Line) */}
+          {/* Central Laser Beam (Progressive 1:1 Scroll Scrub, Clean Single Color Line) */}
           <div
             ref={mainLineRef}
-            className="absolute left-6 lg:left-1/2 top-0 bottom-0 -translate-x-1/2 w-[2px] bg-gradient-to-b from-indigo-500 via-purple-500 to-cyan-400 origin-top"
+            className="absolute left-6 lg:left-1/2 top-0 bottom-0 -translate-x-1/2 w-[2px] bg-[#6366F1] origin-top"
           />
 
-          {/* Traveling Pointer Head on Tip of Laser Line with #C6CFFF and Ping Radar Animation */}
+          {/* Traveling Pointer Head on Tip of Laser Line with #6366F1 and Ping Radar Animation */}
           <div
             ref={pointerHeadRef}
             className="absolute left-6 lg:left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none opacity-0 flex items-center justify-center"
           >
             {/* Pulsating Ping Ripple Wave */}
-            <span className="absolute w-5 h-5 rounded-full bg-[#C6CFFF] opacity-75 animate-ping" />
+            <span className="absolute w-5 h-5 rounded-full bg-[#6366F1]/50 opacity-75 animate-ping" />
 
             {/* Solid Pointer Dot */}
-            <div className="relative w-4 h-4 rounded-full bg-[#C6CFFF] border-2 border-[#6366f1] dark:border-white shadow-sm flex items-center justify-center">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#4f46e5]" />
+            <div className="relative w-4 h-4 rounded-full bg-[#6366F1] border-2 border-[#6366F1] dark:border-white shadow-sm flex items-center justify-center">
+              <div className="w-1.5 h-1.5 rounded-full bg-white dark:bg-[#4f46e5]" />
             </div>
           </div>
 
@@ -358,80 +319,77 @@ const Experience = () => {
                 >
                   {/* ── 1. CENTRAL JOB ICON RELAY NODE (Sleeker on Mobile) ── */}
                   <div className="absolute left-6 lg:left-1/2 -translate-x-1/2 top-8 lg:top-1/2 -translate-y-1/2 z-30 flex items-center justify-center">
-                    <div className="center-job-node w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-white dark:bg-[#060610] border border-slate-300 dark:border-white/20 flex items-center justify-center transition-colors duration-300">
+                    <div className="center-job-node w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-white dark:bg-[#060610] border border-[#6366F1]/30 dark:border-[#6366F1]/40 flex items-center justify-center transition-colors duration-300">
                       <Briefcase className="center-job-icon w-3.5 h-3.5 lg:w-4 lg:h-4 text-slate-500 dark:text-slate-400 transition-colors duration-300" />
                     </div>
                   </div>
 
-                  {/* ── 2. HORIZONTAL CONNECTING LINE (Visible Base Gray + Active Gradient Overlay) ── */}
-                  {/* Desktop Base Gray Line (Always Visible) */}
+                  {/* ── 2. HORIZONTAL CONNECTING LINE (Visible Base + Active Single Color Overlay) ── */}
+                  {/* Desktop Base Line (Always Visible) */}
                   <div
-                    className={`hidden lg:block absolute top-1/2 -translate-y-1/2 h-[2px] bg-slate-200 dark:bg-purple-950/40 ${isEven ? "right-1/2 w-[56px]" : "left-1/2 w-[56px]"
+                    className={`hidden lg:block absolute top-1/2 -translate-y-1/2 h-[2px] bg-[#6366F1]/20 dark:bg-[#6366F1]/30 ${isEven ? "right-1/2 w-[56px]" : "left-1/2 w-[56px]"
                       } z-10`}
                   />
 
-                  {/* Desktop Active Glowing Line (Draws on top upon scroll) */}
+                  {/* Desktop Active Line (Draws on top upon scroll) */}
                   <div
-                    className={`branch-connector-line hidden lg:block absolute top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r ${isEven
-                      ? "from-indigo-500 to-purple-500 right-1/2 w-[56px] origin-right"
-                      : "from-purple-500 to-indigo-500 left-1/2 w-[56px] origin-left"
+                    className={`branch-connector-line hidden lg:block absolute top-1/2 -translate-y-1/2 h-[2px] bg-[#6366F1] ${isEven
+                      ? "right-1/2 w-[56px] origin-right"
+                      : "left-1/2 w-[56px] origin-left"
                       } z-20 scale-x-0 opacity-0`}
                   />
 
-                  {/* Mobile Base Gray Line (Matches vertical timeline line color) */}
-                  <div className="lg:hidden absolute top-8 left-6 w-[32px] h-[2px] bg-slate-200 dark:bg-purple-950/40 z-10" />
+                  {/* Mobile Base Line (Matches vertical timeline line color) */}
+                  <div className="lg:hidden absolute top-8 left-6 w-[32px] h-[2px] bg-[#6366F1]/20 dark:bg-[#6366F1]/30 z-10" />
 
-                  {/* Mobile Active Glowing Line (Draws on top upon scroll) */}
-                  <div className="branch-connector-line lg:hidden absolute top-8 left-6 w-[32px] h-[2px] bg-gradient-to-r from-indigo-500 to-purple-500 origin-left z-20 scale-x-0 opacity-0" />
+                  {/* Mobile Active Line (Draws on top upon scroll) */}
+                  <div className="branch-connector-line lg:hidden absolute top-8 left-6 w-[32px] h-[2px] bg-[#6366F1] origin-left z-20 scale-x-0 opacity-0" />
 
                   {/* Spacer Column for Desktop Alternating Grid */}
                   <div className="hidden lg:block w-1/2" />
 
-                  {/* ── 3. WIDE EXPERIENCE CARD (Directional #C6CFFF Sweep) ── */}
+                  {/* ── 3. WIDE EXPERIENCE CARD (Directional Translucent #6366F1 Sweep) ── */}
                   <div
                     className={`w-full lg:w-1/2 pl-14 lg:pl-0 ${isEven ? "lg:pr-14" : "lg:pl-14"
                       }`}
                   >
                     <div
-                      onMouseMove={handleMouseMove}
-                      onMouseLeave={handleMouseLeave}
-                      className="experience-card-box group/card relative bg-slate-100 dark:bg-[#0c0d1c] rounded-[24px] sm:rounded-[32px] p-6 sm:p-8 lg:p-9 border border-slate-200/80 dark:border-white/10 shadow-sm transition-transform duration-300 transform-gpu overflow-hidden"
+                      className="experience-card-box group/card relative bg-[#edf2f9] dark:bg-[#090a1b] rounded-[24px] sm:rounded-[32px] p-6 sm:p-8 lg:p-9 shadow-none transition-all duration-300 transform-gpu overflow-hidden"
                     >
-                      {/* Active #C6CFFF Color Wave Layer (100% GPU-Accelerated Transform Scale) */}
+                      {/* Active Rich Translucent #6366F1 Color Wave Layer */}
                       <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[24px] sm:rounded-[32px]">
                         <div
-                          className={`card-color-fill-layer absolute rounded-full bg-[#C6CFFF] dark:bg-[#141638] pointer-events-none transform-gpu will-change-transform ${
-                            isEven
-                              ? "lg:top-1/2 lg:right-0 lg:left-auto lg:translate-x-1/2 lg:-translate-y-1/2"
-                              : "lg:top-1/2 lg:left-0 lg:right-auto lg:-translate-x-1/2 lg:-translate-y-1/2"
-                          } top-8 left-0 -translate-x-1/2 -translate-y-1/2 w-[350%] aspect-square`}
+                          className={`card-color-fill-layer absolute rounded-full bg-[#6366F1]/28 dark:bg-[#6366F1]/38 pointer-events-none transform-gpu will-change-transform ${isEven
+                            ? "lg:top-1/2 lg:right-0 lg:left-auto lg:translate-x-1/2 lg:-translate-y-1/2"
+                            : "lg:top-1/2 lg:left-0 lg:right-auto lg:-translate-x-1/2 lg:-translate-y-1/2"
+                            } top-8 left-0 -translate-x-1/2 -translate-y-1/2 w-[350%] aspect-square`}
                         />
                       </div>
 
-                      {/* Card Content Container (Pure Solid Black Typography) */}
-                      <div className="relative z-10 flex flex-col text-slate-950 dark:text-white">
+                      {/* Card Content Container */}
+                      <div className="card-text-container relative z-10 flex flex-col">
                         {/* Period & Role Type */}
-                        <div className="flex items-center gap-2 mb-1.5 text-xs font-bold font-orbitron uppercase tracking-wider text-slate-950/80 dark:text-white/80">
-                          <Calendar className="w-3.5 h-3.5" />
+                        <div className="exp-period flex items-center gap-2 mb-1.5 text-xs font-bold font-space-grotesk uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                          <Calendar className="exp-icon w-3.5 h-3.5" />
                           <span>{exp.period}</span>
                           <span>•</span>
-                          <span>{exp.type}</span>
+                          <span className="opacity-90">{exp.type}</span>
                         </div>
 
-                        {/* Role Title (Sleeker & Balanced Typography) */}
-                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold font-orbitron tracking-tight mb-2 text-slate-950 dark:text-white leading-snug">
+                        {/* Role Title */}
+                        <h3 className="exp-title text-lg sm:text-xl lg:text-2xl font-bold font-space-grotesk tracking-tight mb-2 text-slate-900 dark:text-white leading-snug">
                           {exp.title}
                         </h3>
 
                         {/* Company & Location */}
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold mb-4 font-sans text-slate-950/90 dark:text-white/90">
-                          <Award className="w-4 h-4" />
+                        <div className="exp-company flex items-center gap-2 text-xs sm:text-sm font-bold mb-4 font-sans text-slate-700 dark:text-slate-200">
+                          <Award className="exp-icon w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                           <span>{exp.company}</span>
                           {exp.location && (
                             <>
-                              <span>•</span>
-                              <span className="font-medium flex items-center gap-1">
-                                <MapPin className="w-3.5 h-3.5" />
+                              <span className="opacity-60">•</span>
+                              <span className="font-medium flex items-center gap-1 opacity-90">
+                                <MapPin className="exp-icon w-3.5 h-3.5" />
                                 {exp.location}
                               </span>
                             </>
@@ -439,7 +397,7 @@ const Experience = () => {
                         </div>
 
                         {/* Description */}
-                        <p className="text-sm sm:text-base font-sans leading-relaxed mb-6 text-slate-950/85 dark:text-white/85">
+                        <p className="exp-desc text-sm sm:text-base font-sans leading-relaxed mb-6 text-slate-600 dark:text-slate-300">
                           {exp.description}
                         </p>
 
@@ -448,9 +406,9 @@ const Experience = () => {
                           {exp.achievements.map((item, aIdx) => (
                             <div
                               key={aIdx}
-                              className="flex items-start gap-2.5 text-xs sm:text-sm md:text-base font-sans leading-relaxed text-slate-950 dark:text-white/95"
+                              className="exp-item flex items-start gap-2.5 text-xs sm:text-sm md:text-base font-sans leading-relaxed text-slate-700 dark:text-slate-200"
                             >
-                              <ChevronRight className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                              <ChevronRight className="exp-icon w-4 h-4 flex-shrink-0 mt-0.5 text-indigo-600 dark:text-indigo-400" />
                               <span>{item}</span>
                             </div>
                           ))}

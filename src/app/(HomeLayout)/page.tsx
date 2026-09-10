@@ -32,7 +32,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/90 overflow-hidden">
+    <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/90 overflow-x-clip">
       <ParticleBackground />
 
       <motion.div

@@ -43,13 +43,12 @@ const Projects = () => {
     const xPercent = (x / rect.width - 0.5) * 100;
     const yPercent = (y / rect.height - 0.5) * 100;
 
-    const moveX = (xPercent / 50) * 12;
-    const moveY = (yPercent / 50) * 12;
+    const moveX = (xPercent / 50) * 8;
+    const moveY = (yPercent / 50) * 8;
 
     gsap.to(image, {
       x: moveX,
       y: moveY,
-      scale: 1.12,
       duration: 0.5,
       ease: "power2.out",
     });
@@ -63,7 +62,6 @@ const Projects = () => {
     gsap.to(image, {
       x: 0,
       y: 0,
-      scale: 1.0,
       duration: 0.8,
       ease: "power2.out",
     });
@@ -99,18 +97,18 @@ const Projects = () => {
       const projectItems = gsap.utils.toArray(".project-item-wrapper");
       const mm = gsap.matchMedia();
 
-      // Mobile setup
+      // Mobile setup: width expands outward from the middle
       mm.add("(max-width: 767px)", () => {
         projectItems.forEach((item: any) => {
           const imageContainer = item.querySelector(".project-image-container");
           if (imageContainer) {
             gsap.fromTo(
               imageContainer,
-              { clipPath: "inset(0% 12% 0% 12% round 32px)" },
+              { clipPath: "inset(0% 12% 0% 12% round 24px)" },
               {
-                clipPath: "inset(0% 0% 0% 0% round 32px)",
-                duration: 0.9,
-                ease: "power3.out",
+                clipPath: "inset(0% 0% 0% 0% round 24px)",
+                duration: 0.85,
+                ease: "power2.out",
                 scrollTrigger: {
                   trigger: item,
                   start: "top 85%",
@@ -123,7 +121,7 @@ const Projects = () => {
         });
       });
 
-      // Desktop setup
+      // Desktop setup: width expands outward from the middle
       mm.add("(min-width: 768px)", () => {
         projectItems.forEach((item: any, i: number) => {
           const imageContainer = item.querySelector(".project-image-container");
@@ -138,8 +136,8 @@ const Projects = () => {
               },
               {
                 clipPath: "inset(0% 0% 0% 0% round 32px)",
-                duration: 0.9,
-                ease: "power3.out",
+                duration: 0.85,
+                ease: "power2.out",
                 scrollTrigger: {
                   trigger: item,
                   start: "top 85%",
@@ -152,49 +150,27 @@ const Projects = () => {
         });
       });
 
-      // Common animations
+      // Smooth card entrance fade & slide
       projectItems.forEach((item: any) => {
-        const image = item.querySelector(".project-image");
-
-        // 1. Card Fade In & Slide Up
         gsap.fromTo(
           item,
           {
             opacity: 0,
-            y: 60,
+            y: 35,
           },
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
-            ease: "power3.out",
+            duration: 0.85,
+            ease: "power2.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 90%",
+              start: "top 88%",
               toggleActions: "play none none none",
               once: true,
             },
           }
         );
-
-        // 2. Image Scale Down (Zoom Out)
-        if (image) {
-          gsap.fromTo(
-            image,
-            { scale: 1.15 },
-            {
-              scale: 1.0,
-              duration: 0.9,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: item,
-                start: "top 85%",
-                toggleActions: "play none none none",
-                once: true,
-              },
-            }
-          );
-        }
       });
     }, containerRef);
 
@@ -217,11 +193,13 @@ const Projects = () => {
         :root {
           --page-bg: #ffffff;
           --card-bg: #050505;
-          --curve-size: 40px;
         }
         .dark {
           --page-bg: #020617;
           --card-bg: #050505;
+        }
+        .project-image-container {
+          will-change: clip-path;
         }
         .initial-clip-left {
           clip-path: inset(0% 12% 0% 12% round 32px);
@@ -250,7 +228,7 @@ const Projects = () => {
         {/* SECTION HEADER */}
         <div
           ref={headerRef}
-          className="mb-20 flex flex-col gap-2 items-center text-center px-2 md:px-0 opacity-0"
+          className="mb-20 flex flex-col gap-2 items-center text-center px-2 md:px-0"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-orbitron mb-2">
             <Sparkles className="w-3.5 h-3.5 text-purple-500" />
@@ -266,7 +244,7 @@ const Projects = () => {
           </p>
         </div>
 
-        {/* PROJECTS 2-COLUMN GRID (Matching Project Page Design & Animation) */}
+        {/* PROJECTS 2-COLUMN GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12 gap-y-16 md:gap-y-24 pb-20">
           {projects?.data?.slice(0, 4).map((project: any, index: number) => {
             return (
@@ -277,21 +255,21 @@ const Projects = () => {
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
               >
-                {/* === IMAGE SECTION === */}
+                {/* === IMAGE CONTAINER (Expands width from middle, Full Image Display) === */}
                 <div
-                  className={`project-image-container relative w-full aspect-[16/10] bg-slate-100 dark:bg-slate-900 border border-gray-200 dark:border-white/10 group-hover:border-purple-500/50 dark:group-hover:border-purple-500/50 transition-colors duration-300 overflow-hidden shadow-sm ${index % 2 === 0 ? "initial-clip-left" : "initial-clip-right"
-                    }`}
+                  className={`project-image-container relative w-full aspect-[16/10] bg-slate-900 dark:bg-black/60 border border-gray-200 dark:border-white/10 group-hover:border-purple-500/50 dark:group-hover:border-purple-500/50 transition-colors duration-300 overflow-hidden shadow-sm flex items-center justify-center ${
+                    index % 2 === 0 ? "initial-clip-left" : "initial-clip-right"
+                  }`}
                 >
                   <Image
                     src={project.projectImage || "/placeholder.svg"}
                     alt={project.projectName}
                     fill
-                    className="project-image object-cover object-top"
-                    style={{ transform: "scale(1.15)" }}
+                    className="project-image object-contain object-center will-change-transform"
                     priority={index < 2}
                   />
-                  {/* Dark Overlay on Hover */}
-                  <div className="absolute inset-0 bg-black/5 group-hover:bg-black/20 transition-colors duration-500" />
+                  {/* Subtle Dark Overlay on Hover */}
+                  <div className="absolute inset-0 bg-black/5 group-hover:bg-black/20 transition-colors duration-500 pointer-events-none" />
                 </div>
 
                 {/* === TEXT CONTENT SECTION === */}
@@ -300,20 +278,39 @@ const Projects = () => {
                   <span className="reveal-text text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2 font-orbitron">
                     {project.category
                       ? project.category
-                        .toUpperCase()
-                        .replace(/\s*&\s*/g, " • ")
-                        .split(/\s+/)
-                        .join(" • ")
+                          .toUpperCase()
+                          .replace(/\s*&\s*/g, " • ")
+                          .split(/\s+/)
+                          .join(" • ")
                       : "WEB • DESIGN • DEVELOPMENT • 3D"}
                   </span>
 
-                  {/* Title */}
+                  {/* Title with MoveRight arrow */}
                   <h3 className="reveal-text text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900 dark:text-white uppercase tracking-tighter leading-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-orbitron flex items-center mt-3">
                     <span className="inline-flex items-center justify-center transition-all duration-300 ease-out overflow-hidden w-8 opacity-100 translate-x-0 mr-2 lg:w-0 lg:opacity-0 lg:-translate-x-3 lg:mr-0 lg:group-hover:w-8 lg:group-hover:opacity-100 lg:group-hover:translate-x-0 lg:group-hover:mr-2">
                       <MoveRight className="text-purple-500 dark:text-purple-400 flex-shrink-0 w-6 h-6 md:w-7 md:h-7" />
                     </span>
                     <span>{project.projectName}</span>
                   </h3>
+
+                  {/* Tech Stack Badges */}
+                  {project.technologies && project.technologies.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3.5">
+                      {project.technologies.slice(0, 4).map((tech: string) => (
+                        <span
+                          key={tech}
+                          className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 font-sans"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                      {project.technologies.length > 4 && (
+                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 font-sans">
+                          +{project.technologies.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             );

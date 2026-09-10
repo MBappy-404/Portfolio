@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useTransform, useScroll, motion } from "framer-motion";
+import { useTransform, useScroll, useSpring, motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Orbitron, Inter } from "next/font/google";
+import { MaskText } from "@/components/MaskText";
+import { Layers } from "lucide-react";
 
 const orbitron = Orbitron({
   subsets: ["latin"],
@@ -45,6 +47,12 @@ export default function OverView() {
   const { scrollYProgress } = useScroll({
     target: gallery,
     offset: ["start end", "end start"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 25,
+    restDelta: 0.001,
   });
 
   const { height } = dimension;
@@ -109,15 +117,21 @@ export default function OverView() {
   }, []);
 
   return (
-    <section className={`hidden md:block overview-wrapper ${orbitron.className} ${inter.variable}`}>
+    <section className={`hidden md:block overview-wrapper ${inter.variable}`}>
       {/* Title & Subtitle */}
       <div ref={titleRef} className="pt-20 md:pt-28 pb-0 px-6 flex flex-col gap-2 items-center text-center relative z-10">
-        <span className="text-[#6c2bd9] text-sm font-medium uppercase tracking-wider font-orbitron">
-          Overview
-        </span>
-        <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white font-orbitron">
-          Some of my works
-        </h2>
+        <div className="overflow-hidden">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-space-grotesk">
+            <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+            <span>Work Overview</span>
+          </div>
+        </div>
+        <MaskText
+          phrases={["Some of my works"]}
+          tag="h2"
+          lineClassName="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white font-space-grotesk text-center"
+          delay={0.05}
+        />
         <div className="w-16 h-1 bg-[#6c2bd9]/50 rounded-full mt-2.5" />
       </div>
 
@@ -125,7 +139,7 @@ export default function OverView() {
       <main
         ref={mainRef}
         data-dark-section="true"
-        className="overview-section relative bg-white dark:bg-neutral-900 overflow-hidden -mt-12 md:-mt-44"
+        className="overview-section relative bg-white dark:bg-neutral-900 overflow-hidden mt-6 md:-mt-44"
       >
         <style jsx>{`
           .overview-section {
@@ -148,12 +162,99 @@ export default function OverView() {
           <Column images={[images[6], images[7], images[8]]} y={y3} className="-top-[45%]" />
           <Column images={[images[9], images[10], images[11]]} y={y4} className="-top-[75%]" />
         </div>
-        <div className="absolute inset-0 bg-black/70 w-full h-full flex items-center justify-center z-20 pointer-events-none" />
+        {/* Dark overlay with 2-line smooth responsive scroll opacity text */}
+        <div className="absolute inset-0 bg-black/75 w-full h-full flex items-center justify-center z-20 pointer-events-none px-4 sm:px-6">
+          <div className="sticky top-1/2 -translate-y-1/2 w-full max-w-5xl mx-auto flex flex-col items-center justify-center text-center select-none">
+            <h3 className="font-space-grotesk font-bold text-xl sm:text-3xl md:text-4xl lg:text-5xl text-center leading-[1.25] tracking-tight uppercase flex flex-col items-center">
+              <ScrollTextLine
+                text="THIS IS MY PORTFOLIO GALLERY"
+                progress={smoothProgress}
+                rangeStart={0.20}
+                rangeEnd={0.36}
+              />
+              <ScrollTextLine
+                text="SHOWCASING MY CRAFTED WORKS"
+                progress={smoothProgress}
+                rangeStart={0.36}
+                rangeEnd={0.52}
+              />
+            </h3>
+          </div>
+        </div>
 
       </main>
     </section>
   );
 }
+
+// ── 2-Line Scroll-based Character Opacity Reveal ───────────────────────────
+const ScrollTextLine = ({
+  text,
+  progress,
+  rangeStart,
+  rangeEnd,
+  className = "",
+}: {
+  text: string;
+  progress: any;
+  rangeStart: number;
+  rangeEnd: number;
+  className?: string;
+}) => {
+  const words = text.split(" ");
+  const totalRange = rangeEnd - rangeStart;
+
+  return (
+    <span className={`flex flex-wrap justify-center items-center gap-x-2 sm:gap-x-3.5 md:gap-x-5 my-0.5 sm:my-1 ${className}`}>
+      {words.map((word, i) => {
+        const wordStart = rangeStart + (i / words.length) * totalRange;
+        const wordEnd = wordStart + (1 / words.length) * totalRange;
+        const amount = wordEnd - wordStart;
+        const step = amount / word.length;
+
+        return (
+          <span key={i} className="inline-flex whitespace-nowrap my-0.5">
+            {word.split("").map((char, j) => {
+              const charStart = wordStart + j * step;
+              const charEnd = wordStart + (j + 1) * step;
+              return (
+                <Char key={j} progress={progress} range={[charStart, charEnd]}>
+                  {char}
+                </Char>
+              );
+            })}
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
+const Char = ({
+  children,
+  progress,
+  range,
+}: {
+  children: string;
+  progress: any;
+  range: [number, number];
+}) => {
+  const opacity = useTransform(progress, range, [0, 1]);
+
+  return (
+    <span className="relative inline-block">
+      {/* Ghost background character */}
+      <span className="text-white/20 select-none">{children}</span>
+      {/* Active illuminated character on scroll */}
+      <motion.span
+        style={{ opacity }}
+        className="absolute inset-0 text-white select-none drop-shadow-[0_0_22px_rgba(255,255,255,0.4)] will-change-[opacity] transform-gpu"
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+};
 
 type ColumnProps = {
   images: string[];

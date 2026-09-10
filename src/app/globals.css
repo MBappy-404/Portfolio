@@ -14,6 +14,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-orbitron: var(--font-orbitron);
+  --font-space-grotesk: var(--font-space-grotesk);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -57,8 +58,8 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #6c2bd9;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -76,8 +77,8 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #6c2bd9;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
@@ -91,8 +92,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: #6c2bd9;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -140,6 +141,32 @@ body {
 
 .font-orbitron {
   font-family: var(--font-orbitron), sans-serif;
+}
+
+.font-space-grotesk {
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+/* Global Heading Font & Weight: Space Grotesk and bold (700) everywhere except the Hero section */
+h1:not(#hero-section-container *):not(#hero-section-container),
+h2:not(#hero-section-container *):not(#hero-section-container),
+h3:not(#hero-section-container *):not(#hero-section-container),
+h4:not(#hero-section-container *):not(#hero-section-container),
+h5:not(#hero-section-container *):not(#hero-section-container),
+h6:not(#hero-section-container *):not(#hero-section-container) {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-weight: 700;
+}
+
+h1:not(#hero-section-container *):not(#hero-section-container).font-black,
+h2:not(#hero-section-container *):not(#hero-section-container).font-black,
+h3:not(#hero-section-container *):not(#hero-section-container).font-black,
+h4:not(#hero-section-container *):not(#hero-section-container).font-black,
+h1:not(#hero-section-container *):not(#hero-section-container).font-extrabold,
+h2:not(#hero-section-container *):not(#hero-section-container).font-extrabold,
+h3:not(#hero-section-container *):not(#hero-section-container).font-extrabold,
+h4:not(#hero-section-container *):not(#hero-section-container).font-extrabold {
+  font-weight: 700 !important;
 }
 
 

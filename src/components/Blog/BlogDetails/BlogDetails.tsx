@@ -12,6 +12,7 @@ import { BlogDetailSkeleton } from "./BlogDetailsSpinner";
 import parse from "html-react-parser";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { MaskText } from "@/components/MaskText";
 const BlogDetail = ({ id }: { id: string }) => {
   // Like/Dislike state
   const [likes, setLikes] = useState(() =>
@@ -119,9 +120,12 @@ const BlogDetail = ({ id }: { id: string }) => {
               {/* Category and Date */}
 
               {/* Title */}
-              <h1 className="text-2xl md:text-4xl font-bold mb-2 text-[#1A1A24] dark:text-white">
-                {blog.title}
-              </h1>
+              <MaskText
+                phrases={[blog.title]}
+                tag="h1"
+                lineClassName="text-2xl md:text-4xl font-bold mb-2 text-[#1A1A24] dark:text-white"
+                delay={0.05}
+              />
 
               {/* Image */}
               <div className="relative w-full h-[320px] sm:h-[450px] md:h-[550px] lg:h-[620px] mt-5 rounded-2xl overflow-hidden mb-10 shadow-lg border border-black/5 dark:border-white/10">
@@ -179,9 +183,14 @@ const BlogDetail = ({ id }: { id: string }) => {
           {/* Suggested Blogs */}
           {suggestedBlogs.length > 0 && (
             <aside className="w-full md:w-[320px] lg:w-[360px] shrink-0">
-              <h3 className="text-xl font-semibold mb-6 text-[#1A1A24] dark:text-white">
-                Suggested Articles
-              </h3>
+              <div className="mb-6">
+                <MaskText
+                  phrases={["Suggested Articles"]}
+                  tag="h3"
+                  lineClassName="text-xl font-semibold text-[#1A1A24] dark:text-white"
+                  delay={0.05}
+                />
+              </div>
               <div className="space-y-6">
                 {suggestedBlogs.map((s: any) => (
                   <SuggestedArticleCard key={s._id} article={s} />

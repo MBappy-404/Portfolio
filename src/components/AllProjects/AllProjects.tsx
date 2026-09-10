@@ -22,6 +22,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useAllProjectsQuery } from "../redux/features/projects/adminApi";
 import { motion } from "framer-motion";
+import { MaskText } from "../MaskText";
 
 // Font Configuration
 const orbitron = Orbitron({
@@ -123,7 +124,6 @@ const Projects = () => {
     gsap.to(image, {
       x: moveX,
       y: moveY,
-      scale: 1.12,
       duration: 0.5,
       ease: "power2.out",
     });
@@ -229,8 +229,8 @@ const Projects = () => {
               { clipPath: "inset(0% 12% 0% 12% round 24px)" },
               {
                 clipPath: "inset(0% 0% 0% 0% round 24px)",
-                duration: 0.9,
-                ease: "power3.out",
+                duration: 0.85,
+                ease: "power2.out",
                 scrollTrigger: {
                   trigger: item,
                   start: "top 85%",
@@ -243,7 +243,7 @@ const Projects = () => {
         });
       });
 
-      // Desktop setup
+      // Desktop setup: width expands outward from the middle
       mm.add("(min-width: 768px)", () => {
         projectItems.forEach((item: any, i: number) => {
           const imageContainer = item.querySelector(".project-image-container");
@@ -258,8 +258,8 @@ const Projects = () => {
               },
               {
                 clipPath: "inset(0% 0% 0% 0% round 32px)",
-                duration: 0.9,
-                ease: "power3.out",
+                duration: 0.85,
+                ease: "power2.out",
                 scrollTrigger: {
                   trigger: item,
                   start: "top 85%",
@@ -272,49 +272,27 @@ const Projects = () => {
         });
       });
 
-      // Common animations
+      // Smooth card entrance
       projectItems.forEach((item: any) => {
-        const image = item.querySelector(".project-image");
-
-        // 1. Card Fade In & Slide Up
         gsap.fromTo(
           item,
           {
             opacity: 0,
-            y: 50,
+            y: 35,
           },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
-            ease: "power3.out",
+            duration: 0.85,
+            ease: "power2.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 90%",
+              start: "top 88%",
               toggleActions: "play none none none",
               once: true,
             },
           }
         );
-
-        // 2. Image Scale Down (Zoom Out)
-        if (image) {
-          gsap.fromTo(
-            image,
-            { scale: 1.15 },
-            {
-              scale: 1.0,
-              duration: 0.9,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: item,
-                start: "top 85%",
-                toggleActions: "play none none none",
-                once: true,
-              },
-            }
-          );
-        }
       });
     }, containerRef);
 
@@ -330,6 +308,25 @@ const Projects = () => {
       ref={containerRef}
       className={`min-h-screen w-full py-28 md:py-36 px-2  md:px-6 relative overflow-hidden transition-colors duration-300 bg-[#F8F9FA] dark:bg-[#06060c] font-sans ${orbitron.variable} ${inter.variable}`}
     >
+      <style jsx global>{`
+        .project-image-container {
+          will-change: clip-path;
+        }
+        .initial-clip-left {
+          clip-path: inset(0% 12% 0% 12% round 32px);
+        }
+        .initial-clip-right {
+          clip-path: inset(0% 12% 0% 12% round 32px);
+        }
+        @media (min-width: 768px) {
+          .initial-clip-left {
+            clip-path: inset(0% 0% 0% 24% round 32px);
+          }
+          .initial-clip-right {
+            clip-path: inset(0% 24% 0% 0% round 32px);
+          }
+        }
+      `}</style>
       <NoiseBg />
 
       {/* Ambient gradient glow blobs */}
@@ -358,17 +355,23 @@ const Projects = () => {
             </div>
 
             {/* Headline */}
-            <h1 className="text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-[0.95] font-orbitron">
-              Things I&apos;ve <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-500 to-cyan-500">
-                Built.
-              </span>
-            </h1>
+            <MaskText
+              phrases={["Things I've", "Built."]}
+              tag="h1"
+              lineClassName="text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-[0.95] font-space-grotesk"
+              delay={0.05}
+            />
 
             {/* Subline */}
-            <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg max-w-lg leading-relaxed font-sans font-normal">
-              A curated collection of full-stack web applications, interactive interfaces, and architectural solutions built with modern technology.
-            </p>
+            <MaskText
+              phrases={[
+                "A curated collection of full-stack web applications, interactive",
+                "interfaces, and architectural solutions built with modern technology.",
+              ]}
+              tag="p"
+              lineClassName="text-slate-600 dark:text-slate-400 text-base md:text-lg max-w-lg leading-relaxed font-sans font-normal"
+              delay={0.18}
+            />
 
             {/* Dynamic Counters Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full mt-3 font-sans">
@@ -512,7 +515,7 @@ const Projects = () => {
             <div className="w-14 h-14 mx-auto rounded-full bg-purple-500/10 text-purple-600 flex items-center justify-center mb-4">
               <Search size={24} />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white font-orbitron">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white font-space-grotesk">
               No projects found
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto font-sans font-normal">
@@ -541,12 +544,11 @@ const Projects = () => {
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
               >
-                {/* === IMAGE SECTION === */}
+                {/* === IMAGE CONTAINER (Expands width from middle, Full Image Display) === */}
                 <div
-                  className={`project-image-container relative w-full aspect-[16/10] bg-slate-100 dark:bg-slate-900 overflow-hidden shadow-sm border border-gray-200 dark:border-white/10 group-hover:border-purple-500/50 dark:group-hover:border-purple-500/50 transition-colors duration-300 ${index % 2 === 0
-                    ? "initial-clip-left"
-                    : "initial-clip-right"
-                    }`}
+                  className={`project-image-container relative w-full aspect-[16/10] bg-slate-900 dark:bg-black/60 overflow-hidden shadow-sm border border-gray-200 dark:border-white/10 group-hover:border-purple-500/50 dark:group-hover:border-purple-500/50 transition-colors duration-300 flex items-center justify-center ${
+                    index % 2 === 0 ? "initial-clip-left" : "initial-clip-right"
+                  }`}
                   style={{
                     clipPath:
                       typeof window !== "undefined" && window.innerWidth >= 768
@@ -560,11 +562,10 @@ const Projects = () => {
                     src={project.projectImage || "/placeholder.svg"}
                     alt={project.projectName}
                     fill
-                    className="project-image object-cover object-top transition-transform duration-700 ease-out"
-                    style={{ transform: "scale(1.15)" }}
+                    className="project-image object-contain object-center will-change-transform"
                   />
-                  {/* Subtle Gradient Overlays */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-40 group-hover:opacity-60 transition-opacity duration-500 pointer-events-none" />
+                  {/* Subtle Dark Overlay on Hover */}
+                  <div className="absolute inset-0 bg-black/5 group-hover:bg-black/20 transition-colors duration-500 pointer-events-none" />
                 </div>
 
                 {/* === TEXT CONTENT SECTION === */}
@@ -579,7 +580,7 @@ const Projects = () => {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-orbitron flex items-center mt-1">
+                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-space-grotesk flex items-center mt-1">
                     <span className="inline-flex items-center justify-center transition-all duration-300 ease-out overflow-hidden w-8 opacity-100 translate-x-0 mr-2 lg:w-0 lg:opacity-0 lg:-translate-x-3 lg:mr-0 lg:group-hover:w-8 lg:group-hover:opacity-100 lg:group-hover:translate-x-0 lg:group-hover:mr-2">
                       <MoveRight className="text-purple-500 dark:text-purple-400 flex-shrink-0 w-6 h-6 md:w-7 md:h-7" />
                     </span>
@@ -591,6 +592,25 @@ const Projects = () => {
                     <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed font-sans font-normal">
                       {project.description.replace(/<[^>]*>/g, "").slice(0, 130)}...
                     </p>
+                  )}
+
+                  {/* Tech Stack Badges */}
+                  {project.technologies && project.technologies.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3.5">
+                      {project.technologies.slice(0, 4).map((tech: string) => (
+                        <span
+                          key={tech}
+                          className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 font-sans"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                      {project.technologies.length > 4 && (
+                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 font-sans">
+                          +{project.technologies.length - 4}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
@@ -625,7 +645,7 @@ const Projects = () => {
               </svg>
             </div>
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight font-orbitron">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight font-space-grotesk">
                 Have a project in mind?
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 font-sans font-normal">
