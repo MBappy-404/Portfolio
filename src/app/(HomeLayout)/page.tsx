@@ -1,11 +1,8 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion, useScroll } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
-import ParticleBackground from "@/components/particle-background";
-import HeroSection from "@/components/HomePage/Hero";
-import Skills from "@/components/HomePage/Skills";
 import Projects from "@/components/HomePage/Projects";
 import Contact from "@/components/HomePage/Contact";
 import Experience from "@/components/HomePage/Experience";
@@ -33,8 +30,6 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/90 overflow-x-clip">
-      <ParticleBackground />
-
       <motion.div
         key="content"
         initial={{ opacity: 0 }}

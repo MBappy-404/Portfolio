@@ -83,40 +83,40 @@ const parallaxCards = [
     w: "40vw",
     type: "title" as const,
   },
-  // Alex Rivera — top left (further away)
+  // Review 1 (Shomik Ujzaman — Crazy Artist Studio) — top left
   {
     scale: 7,
     top: "-12vh",
     left: "-32vw",
     w: "19vw",
     type: "review" as const,
-    name: "Alex Rivera",
-    role: "Product Owner, FlowState",
-    quote: "An absolute genius when it comes to React & GSAP.",
+    name: "Shomik Ujzaman",
+    role: "CEO at Crazy Artist Studio",
+    quote: "Bappy did an awesome job on my website! The design is sleek, clean, and super professional. He delivered exactly what I envisioned.",
     stars: 5,
   },
-  // Marcus Chen — top right (further away)
+  // Review 2 (Abdullah Al Maruf — Arodesk) — top right
   {
     scale: 6.5,
     top: "-12vh",
     left: "32vw",
     w: "19vw",
     type: "review" as const,
-    name: "Marcus Chen",
-    role: "Founder, Zenith Agency",
-    quote: "Exceptional delivery speed and code quality.",
+    name: "Abdullah Al Maruf",
+    role: "Web Designer at Arodesk",
+    quote: "Demonstrated strong proficiency in JavaScript, HTML & CSS at Arodesk, building multiple projects with great dedication and quick learning abilities.",
     stars: 5,
   },
-  // Sarah Jenkins — bottom left (closer to play icon)
+  // Review 3 (Jhanker Mahbub — Programming Hero) — bottom left
   {
     scale: 9,
     top: "16vh",
     left: "-23vw",
     w: "19vw",
     type: "review" as const,
-    name: "Sarah Jenkins",
-    role: "CEO, TechHive",
-    quote: "Our project's traffic doubled after launch!",
+    name: "Jhanker Mahbub",
+    role: "CEO at Programming Hero",
+    quote: "Hard-working, dedicated, and skilled in React & web tech. Finished assigned tasks on time—you did it, and we are proud of you!",
     stars: 5,
   },
   // Stat card — bottom right (closer to play icon, reduced width)

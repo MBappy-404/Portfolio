@@ -79,17 +79,20 @@ export default function ParticleBackground() {
     const particleCount = Math.min(Math.floor(width * 0.03), 50);
     let particles = createParticles(width, height, particleCount);
 
-    // Animation loop with visibility check
+    // Animation loop throttled to ~30fps with visibility check
     let animationId: number;
-    const animate = () => {
-      if (!document.hidden) {
+    let lastTime = 0;
+    const FRAME_INTERVAL = 1000 / 30;
+    const animate = (now = 0) => {
+      if (!document.hidden && now - lastTime >= FRAME_INTERVAL) {
+        lastTime = now;
         updateParticles(particles, width, height);
         drawParticles(ctx, particles);
       }
       animationId = requestAnimationFrame(animate);
     };
 
-    animate();
+    animationId = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener("resize", handleResize);

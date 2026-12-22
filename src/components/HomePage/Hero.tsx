@@ -1,11 +1,9 @@
 "use client";
 import React, { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  Menu,
   ArrowRight,
   Github,
   Linkedin,
@@ -15,6 +13,7 @@ import {
 import { Orbitron, Plus_Jakarta_Sans } from "next/font/google";
 import { MaskText } from "../MaskText";
 import { FlipWords } from "../ui/flip-words";
+import HeroCharacterStage from "./HeroCharacterStage";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -57,21 +56,6 @@ const HeroSection = () => {
         duration: 1.1,
         ease: "power3.out",
       });
-
-      // 4. Parallax on Mouse Move (Desktop Only)
-      const handleMouseMove = (e: MouseEvent) => {
-        if (window.innerWidth < 1024 || !imageRef.current) return;
-        const { clientX, clientY } = e;
-        const xOffset = (clientX / window.innerWidth - 0.5) * 20;
-        const yOffset = (clientY / window.innerHeight - 0.5) * 15;
-
-        gsap.to(imageRef.current, {
-          x: xOffset,
-          y: yOffset,
-          duration: 0.8,
-          ease: "power2.out",
-        });
-      };
 
       const mm = gsap.matchMedia();
 
@@ -156,14 +140,11 @@ const HeroSection = () => {
         }
       });
 
-      window.addEventListener("mousemove", handleMouseMove);
-
       const timer = setTimeout(() => {
         ScrollTrigger.refresh();
       }, 500);
 
       return () => {
-        window.removeEventListener("mousemove", handleMouseMove);
         clearTimeout(timer);
       };
     }, containerRef);
@@ -257,29 +238,7 @@ const HeroSection = () => {
           </header>
 
           {/* ================= 2. CENTER HERO PORTRAIT LAYER ================= */}
-          <div
-            ref={imageRef}
-            className="absolute inset-x-0 bottom-0 top-[-40px] sm:top-[-20px] md:top-[10%] lg:top-[5%] z-10 flex items-center justify-center pointer-events-none select-none overflow-hidden"
-          >
-            <div className="relative w-full max-w-[560px] sm:max-w-[640px] md:max-w-[720px] lg:max-w-[800px] xl:max-w-[880px] h-full flex items-end justify-center">
-              {/* Portrait Image with Lighten Blend Mode (Desktop only to prevent mobile GPU compositing lag) */}
-              <div
-                className="relative w-full h-[95%] sm:h-[94%] md:h-[85%] lg:h-[95%] -translate-y-20 sm:-translate-y-14 md:translate-y-0 [mix-blend-mode:normal] md:[mix-blend-mode:lighten]"
-              >
-                <Image
-                  src="/hero-profile.png"
-                  alt="Bappy - Full Stack Developer"
-                  fill
-                  priority
-                  className="object-contain object-bottom scale-110 sm:scale-100 md:scale-100 transform-gpu"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 880px"
-                />
-              </div>
-
-              {/* Bottom Gradient Overlay for Seamless Blend with Base & Watermark */}
-              <div className="absolute inset-x-0 bottom-0 h-[45%] md:h-[30%] lg:h-[38%] bg-gradient-to-t from-[#000000] via-[#000000]/90 via-[35%] to-transparent z-10 pointer-events-none" />
-            </div>
-          </div>
+          <HeroCharacterStage imageRef={imageRef} />
 
           {/* ================= 3. MIDDLE CONTENT GRID ================= */}
           <div className="relative z-20 mt-auto md:my-auto w-full pb-2 sm:pb-3 md:py-0 mb-3 sm:mb-4 md:mb-0 -translate-y-6 sm:-translate-y-8 md:translate-y-0">

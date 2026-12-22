@@ -94,6 +94,12 @@ const Experience = () => {
   const stageRef = useRef<HTMLDivElement>(null);
   const mainLineRef = useRef<HTMLDivElement>(null);
   const pointerHeadRef = useRef<HTMLDivElement>(null);
+  const pointerDotInnerRef = useRef<HTMLDivElement>(null);
+  const exitBridgeRef = useRef<HTMLDivElement>(null);
+  const exitTailDesktopRef = useRef<HTMLDivElement>(null);
+  const exitTailMobileV1Ref = useRef<HTMLDivElement>(null);
+  const exitTailMobileHRef = useRef<HTMLDivElement>(null);
+  const exitTailMobileV2Ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -149,6 +155,66 @@ const Experience = () => {
             },
           }
         );
+      }
+
+      // 2B. Exit Laser Transformation:
+      // 1) Timeline pointer circle smoothly dissolves into the line at the last moment
+      // 2) Thin 2px timeline line smoothly thickens & brightens into a luminous laser shaft
+      // 3) Seamless vertical laser plunges straight into the dark Skills LaserFlow section
+      if (exitBridgeRef.current) {
+        const exitTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: exitBridgeRef.current,
+            start: "top 55%",
+            end: "bottom 55%",
+            scrub: 0.25,
+          },
+        });
+
+        // Dissolve the pulsing circle dot right as the laser phase begins (zero trigger conflict)
+        if (pointerDotInnerRef.current) {
+          exitTl.fromTo(
+            pointerDotInnerRef.current,
+            { scale: 1, opacity: 1 },
+            { scale: 0.1, opacity: 0, ease: "power2.in", duration: 0.2 },
+            0
+          );
+        }
+
+        if (exitTailDesktopRef.current) {
+          exitTl.fromTo(
+            exitTailDesktopRef.current,
+            { clipPath: "inset(0% 0% 100% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 0.92 },
+            0
+          );
+        }
+
+        if (
+          exitTailMobileV1Ref.current &&
+          exitTailMobileHRef.current &&
+          exitTailMobileV2Ref.current
+        ) {
+          exitTl
+            .fromTo(
+              exitTailMobileV1Ref.current,
+              { scaleY: 0 },
+              { scaleY: 1, ease: "none", duration: 0.2 },
+              0
+            )
+            .fromTo(
+              exitTailMobileHRef.current,
+              { scaleX: 0 },
+              { scaleX: 1, ease: "none", duration: 0.28 },
+              0.18
+            )
+            .fromTo(
+              exitTailMobileV2Ref.current,
+              { clipPath: "inset(0% 0% 100% 0%)" },
+              { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 0.46 },
+              0.46
+            );
+        }
       }
 
       // 3. Instant Directional Color Wave Activation (100% GPU Accelerated)
@@ -242,7 +308,7 @@ const Experience = () => {
     <section
       id="experience"
       ref={containerRef}
-      className={`relative w-full pt-10 pb-20 sm:pt-16 sm:pb-28 md:py-40 px-4 sm:px-6 lg:px-10 overflow-hidden transition-colors duration-300 bg-white dark:bg-[#060610] ${inter.variable}`}
+      className={`relative z-10 w-full pt-10 pb-0 sm:pt-16 md:pt-40 px-4 sm:px-6 lg:px-10 overflow-x-clip transition-colors duration-300 bg-white dark:bg-[#06060a] ${inter.variable}`}
     >
       {/* Ambient background glows (Optimized for mobile FPS) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
@@ -297,12 +363,17 @@ const Experience = () => {
             ref={pointerHeadRef}
             className="absolute left-6 lg:left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none opacity-0 flex items-center justify-center"
           >
-            {/* Pulsating Ping Ripple Wave */}
-            <span className="absolute w-5 h-5 rounded-full bg-[#6366F1]/50 opacity-75 animate-ping" />
+            <div
+              ref={pointerDotInnerRef}
+              className="relative flex items-center justify-center will-change-transform"
+            >
+              {/* Pulsating Ping Ripple Wave */}
+              <span className="absolute w-5 h-5 rounded-full bg-[#6366F1]/50 opacity-75 animate-ping" />
 
-            {/* Solid Pointer Dot */}
-            <div className="relative w-4 h-4 rounded-full bg-[#6366F1] border-2 border-[#6366F1] dark:border-white shadow-sm flex items-center justify-center">
-              <div className="w-1.5 h-1.5 rounded-full bg-white dark:bg-[#4f46e5]" />
+              {/* Solid Pointer Dot */}
+              <div className="relative w-4 h-4 rounded-full bg-[#6366F1] border-2 border-[#6366F1] dark:border-white shadow-sm flex items-center justify-center">
+                <div className="w-1.5 h-1.5 rounded-full bg-white dark:bg-[#4f46e5]" />
+              </div>
             </div>
           </div>
 
@@ -419,6 +490,82 @@ const Experience = () => {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* ── SEAMLESS EXIT LASER BRIDGE (Circle dissolves → clean 2px line smoothly tapers to exact LaserFlow core width) ── */}
+        <div
+          ref={exitBridgeRef}
+          aria-hidden="true"
+          className="relative w-full h-32 sm:h-36 md:h-48 pointer-events-none"
+        >
+          {/* Desktop Center Base Track (Matches exact left-1/2 timeline axis) */}
+          <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[2px] bg-[#6366F1]/20 dark:bg-[#6366F1]/30" />
+
+          {/* Desktop Single Clean Tapered Beam (exact #4f5bff at bottom seam, 2px -> 12px, ZERO double outline!) */}
+          <div
+            ref={exitTailDesktopRef}
+            className="hidden lg:block absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[16px] z-20 will-change-[clip-path]"
+            style={{ clipPath: "inset(0% 0% 100% 0%)" }}
+          >
+            <svg
+              viewBox="0 0 16 100"
+              preserveAspectRatio="none"
+              className="w-full h-full block"
+            >
+              <defs>
+                <linearGradient id="expLaserCoreGradD" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6366f1" />
+                  <stop offset="50%" stopColor="#5861ff" />
+                  <stop offset="100%" stopColor="#4f5bff" />
+                </linearGradient>
+              </defs>
+              {/* Single crisp path: exact 2px (7..9) at y=0, smoothly tapers to exact 12px (2..14) at y=100 */}
+              <path
+                d="M 7 0 C 7 38, 5.2 72, 2 100 L 14 100 C 10.8 72, 9 38, 9 0 Z"
+                fill="url(#expLaserCoreGradD)"
+              />
+            </svg>
+          </div>
+
+          {/* Mobile Circuit Elbow (Routes left-6 timeline cleanly to exact center for LaserFlow handoff) */}
+          {/* Base tracks */}
+          <div className="lg:hidden absolute left-6 top-0 h-8 -translate-x-1/2 w-[2px] bg-[#6366F1]/20 dark:bg-[#6366F1]/30" />
+          <div className="lg:hidden absolute left-6 top-8 w-[calc(50%-1.5rem)] h-[2px] bg-[#6366F1]/20 dark:bg-[#6366F1]/30" />
+          <div className="lg:hidden absolute left-1/2 top-8 bottom-0 -translate-x-1/2 w-[2px] bg-[#6366F1]/20 dark:bg-[#6366F1]/30" />
+          {/* Active scroll-driven elbow tracks */}
+          <div
+            ref={exitTailMobileV1Ref}
+            className="lg:hidden absolute left-6 top-0 h-8 -translate-x-1/2 w-[2px] bg-[#6366F1] origin-top will-change-transform"
+          />
+          <div
+            ref={exitTailMobileHRef}
+            className="lg:hidden absolute left-6 top-8 w-[calc(50%-1.5rem)] h-[2px] bg-[#6366F1] origin-left will-change-transform"
+          />
+          {/* Mobile Single Clean Tapered Beam (exact #4f5bff at bottom seam, 2px -> 10px, ZERO double outline!) */}
+          <div
+            ref={exitTailMobileV2Ref}
+            className="lg:hidden absolute left-1/2 top-8 bottom-0 -translate-x-1/2 w-[14px] z-20 will-change-[clip-path]"
+            style={{ clipPath: "inset(0% 0% 100% 0%)" }}
+          >
+            <svg
+              viewBox="0 0 14 100"
+              preserveAspectRatio="none"
+              className="w-full h-full block"
+            >
+              <defs>
+                <linearGradient id="expLaserCoreGradM" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6366f1" />
+                  <stop offset="50%" stopColor="#5861ff" />
+                  <stop offset="100%" stopColor="#4f5bff" />
+                </linearGradient>
+              </defs>
+              {/* Single crisp path: exact 2px (6..8) at y=0, smoothly tapers to exact 10px (2..12) at y=100 */}
+              <path
+                d="M 6 0 C 6 38, 4.5 72, 2 100 L 12 100 C 9.5 72, 8 38, 8 0 Z"
+                fill="url(#expLaserCoreGradM)"
+              />
+            </svg>
           </div>
         </div>
       </div>

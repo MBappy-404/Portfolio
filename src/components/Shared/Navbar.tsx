@@ -32,54 +32,54 @@ const Navbar = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [showNavbar, setShowNavbar] = useState(pathname !== "/");
   const [showMobileNavbar, setShowMobileNavbar] = useState(pathname !== "/");
-  // Mobile Bottom Navigation Bar: Hidden on Hero, smoothly slides in when entering About section
+  // Combined passive scroll handler (avoids layout thrashing & duplicate scroll listeners)
   useEffect(() => {
-    if (pathname !== "/") {
+    const isHome = pathname === "/";
+    if (!isHome) {
       setShowMobileNavbar(true);
-      return;
+      setShowNavbar(true);
     }
 
-    const checkMobileNav = () => {
+    let mobileTriggerY = 200;
+    const updateTriggerY = () => {
       const aboutEl = document.getElementById("about-section");
       if (aboutEl) {
-        const rect = aboutEl.getBoundingClientRect();
-        // Smoothly visible when entering About section
-        setShowMobileNavbar(rect.top <= window.innerHeight * 0.85);
+        const docTop = aboutEl.getBoundingClientRect().top + window.scrollY;
+        mobileTriggerY = Math.max(120, docTop - window.innerHeight * 0.85);
       } else {
-        setShowMobileNavbar(window.scrollY > 200);
+        mobileTriggerY = 200;
       }
     };
 
-    checkMobileNav();
-    window.addEventListener("scroll", checkMobileNav, { passive: true });
-    return () => window.removeEventListener("scroll", checkMobileNav);
-  }, [pathname]);
-
-  useEffect(() => {
     const handleScroll = () => {
-      const isHome = pathname === "/";
       const currentScrollY = window.scrollY;
 
-      if (currentScrollY > 40) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      const nextScrolled = currentScrollY > 40;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
 
       if (isHome) {
-        if (currentScrollY > 150) {
-          setShowNavbar(true);
-        } else {
-          setShowNavbar(false);
-        }
-      } else {
-        setShowNavbar(true);
+        const nextShowNav = currentScrollY > 150;
+        setShowNavbar((prev) => (prev === nextShowNav ? prev : nextShowNav));
+
+        const nextMobileNav = currentScrollY >= mobileTriggerY;
+        setShowMobileNavbar((prev) => (prev === nextMobileNav ? prev : nextMobileNav));
       }
     };
 
+    updateTriggerY();
     handleScroll();
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const handleResize = () => {
+      updateTriggerY();
+      handleScroll();
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
+    };
   }, [pathname]);
 
   const isCollapsed = scrolled && !isHovered;
@@ -362,12 +362,12 @@ const Navbar = () => {
       {/* === FROSTED GLASS MOBILE BOTTOM DOCK (MOBILE ONLY - FIXED WHITE) === */}
       <nav
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-[999] md:hidden w-full backdrop-blur-2xl rounded-t-[24px] pt-2 pb-3 px-2 select-none",
-          "transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu",
+          "fixed bottom-0 left-0 right-0 z-[999] md:hidden w-full backdrop-blur-md rounded-t-[24px] pt-2 pb-3 px-2 select-none",
+          "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu will-change-transform",
           showMobileNavbar
             ? "translate-y-0 opacity-100 pointer-events-auto"
             : "translate-y-[120%] opacity-0 pointer-events-none",
-          "bg-white/90 border-t border-black/[0.08] shadow-[0_-4px_20px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.9)]"
+          "bg-white/95 border-t border-black/[0.08] shadow-[0_-4px_20px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.9)]"
         )}
       >
         <div className="grid grid-cols-5 items-center justify-items-center w-full max-w-md mx-auto relative">

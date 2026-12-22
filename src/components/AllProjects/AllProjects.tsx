@@ -12,8 +12,8 @@ import {
   X,
   Briefcase,
   Zap,
-  Users,
-  Star,
+  Award,
+  GitBranch,
   ExternalLink,
   Code2,
 } from "lucide-react";
@@ -196,22 +196,12 @@ const Projects = () => {
     });
   }, [projects?.data, activeFilter, searchQuery]);
 
-  // Dynamic stats calculation
-  const stats = useMemo(() => {
-    const totalCount = projects?.data?.length || 0;
-    const featuredCount =
-      projects?.data?.filter((p: any) => p.featured).length || 5;
-    return {
-      total: totalCount > 0 ? `${totalCount}+` : "15+",
-      featured: featuredCount > 0 ? featuredCount : 5,
-    };
-  }, [projects?.data]);
-
   // GSAP Animation Effect
   useLayoutEffect(() => {
     if (isLoading || !filteredProjects.length) return;
 
     const timer = setTimeout(() => {
+      ScrollTrigger.clearScrollMemory();
       ScrollTrigger.refresh();
     }, 100);
 
@@ -347,11 +337,9 @@ const Projects = () => {
               <span className="text-xs font-bold tracking-[0.25em] text-purple-700 dark:text-purple-300 uppercase font-orbitron">
                 Featured Work
               </span>
-              {projects?.data?.length > 0 && (
-                <span className="ml-1 text-[11px] font-semibold text-purple-600/80 dark:text-purple-400/80">
-                  ✦ {projects.data.length} Projects
-                </span>
-              )}
+              <span className="ml-1 text-[11px] font-semibold text-purple-600/80 dark:text-purple-400/80">
+                ✦ 20+ Projects
+              </span>
             </div>
 
             {/* Headline */}
@@ -373,7 +361,7 @@ const Projects = () => {
               delay={0.18}
             />
 
-            {/* Dynamic Counters Grid */}
+            {/* Static Counters Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full mt-3 font-sans">
               {/* Stat 1: Total Projects */}
               <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] shadow-sm backdrop-blur-sm">
@@ -381,8 +369,8 @@ const Projects = () => {
                   <Briefcase size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
-                    {stats.total}
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron tabular-nums">
+                    20+
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
                     Projects
@@ -396,8 +384,8 @@ const Projects = () => {
                   <Zap size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
-                    2.5+
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron tabular-nums">
+                    2+
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
                     Years Exp
@@ -405,32 +393,32 @@ const Projects = () => {
                 </div>
               </div>
 
-              {/* Stat 3: Users Impacted */}
+              {/* Stat 3: Client Satisfaction */}
               <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] shadow-sm backdrop-blur-sm">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
-                  <Users size={18} />
+                  <Award size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
-                    10K+
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron tabular-nums">
+                    100%
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
-                    Users
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider leading-tight">
+                    Client Satisfaction
                   </div>
                 </div>
               </div>
 
-              {/* Stat 4: Featured */}
+              {/* Stat 4: Repositories */}
               <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] shadow-sm backdrop-blur-sm">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
-                  <Star size={18} />
+                  <GitBranch size={18} />
                 </div>
                 <div>
-                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron">
-                    {stats.featured}
+                  <div className="text-lg font-black text-slate-900 dark:text-white leading-tight font-orbitron tabular-nums">
+                    60+
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
-                    Featured
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider leading-tight">
+                    Repositories
                   </div>
                 </div>
               </div>

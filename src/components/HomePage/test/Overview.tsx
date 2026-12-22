@@ -119,7 +119,7 @@ export default function OverView() {
   return (
     <section className={`hidden md:block overview-wrapper ${inter.variable}`}>
       {/* Title & Subtitle */}
-      <div ref={titleRef} className="pt-20 md:pt-28 pb-0 px-6 flex flex-col gap-2 items-center text-center relative z-10">
+      <div ref={titleRef} className="pt-20 md:pt-60 lg:pt-72 pb-0 px-6 flex flex-col gap-2 items-center text-center relative z-10">
         <div className="overflow-hidden">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-[#6c2bd9] dark:text-purple-400 text-xs font-bold uppercase tracking-widest font-space-grotesk">
             <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />

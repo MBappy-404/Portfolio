@@ -63,7 +63,7 @@ float vnoise(vec2 p) {
 float fbm(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     sum += amp * vnoise(p);
     p = R * p * 2.03 + 19.19;
     amp *= 0.5;
@@ -75,7 +75,7 @@ float fbm(vec2 p) {
 float billow(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 3; i++) {
     sum += amp * (1.0 - abs(2.0 * vnoise(p) - 1.0));
     p = R * p * 2.11 + 13.37;
     amp *= 0.5;
@@ -257,7 +257,7 @@ export const CloudShader = ({
       alpha: false,
       antialias: false,
       premultipliedAlpha: false,
-      powerPreference: "low-power",
+      powerPreference: "default",
     });
     if (!gl) return;
 
@@ -295,18 +295,18 @@ export const CloudShader = ({
 
     let frame = 0;
     let running = true;
-    let isVisible = false; // Start paused – only render when visible
+    let isVisible = false; // Start paused – only run rAF when visible
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // Cap DPR at 1.0 for this decorative background to halve GPU pixel work
+    // Render soft ambient clouds at 0.5x scale (capped at 760px wide) for ~4x faster GPU shading
     const resize = () => {
-      const dpr = 1.0;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      const w = Math.max(1, Math.floor(width * dpr));
-      const h = Math.max(1, Math.floor(height * dpr));
+      const targetScale = width > 0 ? Math.min(0.5, 760 / width) : 0.5;
+      const w = Math.max(1, Math.floor(width * targetScale));
+      const h = Math.max(1, Math.floor(height * targetScale));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -328,68 +328,89 @@ export const CloudShader = ({
     let cachedSkyBottomColor = skyBottomColor;
 
     const start = performance.now();
-    const TARGET_INTERVAL = 1000 / 30; // ~30fps throttle
+    const TARGET_INTERVAL = 1000 / 26; // ~26fps smooth ambient cloud drift
     let lastDrawTime = 0;
 
     const draw = (now: number) => {
-      if (!running) return;
-
-      // If not visible, skip rendering but keep the loop alive
-      if (!isVisible) {
-        frame = requestAnimationFrame(draw);
+      if (!running || !isVisible || document.hidden) {
+        frame = 0;
         return;
       }
 
-      // Throttle to ~30fps
+      // Throttle to ~26fps
       const delta = now - lastDrawTime;
-      if (delta < TARGET_INTERVAL) {
-        frame = requestAnimationFrame(draw);
-        return;
-      }
-      lastDrawTime = now - (delta % TARGET_INTERVAL);
+      if (delta >= TARGET_INTERVAL) {
+        lastDrawTime = now - (delta % TARGET_INTERVAL);
 
-      const p = paramsRef.current;
-      const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * p.speed;
+        const p = paramsRef.current;
+        const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * p.speed;
 
-      // Only re-parse colors if they changed
-      if (p.cloudColor !== cachedCloudColor) {
-        cachedCloud = parseHex(p.cloudColor);
-        cachedCloudColor = p.cloudColor;
-      }
-      if (p.skyTopColor !== cachedSkyTopColor) {
-        cachedSkyTop = parseHex(p.skyTopColor);
-        cachedSkyTopColor = p.skyTopColor;
-      }
-      if (p.skyBottomColor !== cachedSkyBottomColor) {
-        cachedSkyBottom = parseHex(p.skyBottomColor);
-        cachedSkyBottomColor = p.skyBottomColor;
+        if (p.cloudColor !== cachedCloudColor) {
+          cachedCloud = parseHex(p.cloudColor);
+          cachedCloudColor = p.cloudColor;
+        }
+        if (p.skyTopColor !== cachedSkyTopColor) {
+          cachedSkyTop = parseHex(p.skyTopColor);
+          cachedSkyTopColor = p.skyTopColor;
+        }
+        if (p.skyBottomColor !== cachedSkyBottomColor) {
+          cachedSkyBottom = parseHex(p.skyBottomColor);
+          cachedSkyBottomColor = p.skyBottomColor;
+        }
+
+        const isMobile = window.innerWidth < 768;
+        const effectiveCount = Math.min(isMobile ? 3 : 4, Math.max(1, p.count));
+
+        gl.uniform1f(loc.time, elapsed);
+        gl.uniform1f(loc.count, effectiveCount);
+        gl.uniform3f(loc.cloud, cachedCloud[0], cachedCloud[1], cachedCloud[2]);
+        gl.uniform3f(loc.skyTop, cachedSkyTop[0], cachedSkyTop[1], cachedSkyTop[2]);
+        gl.uniform3f(loc.skyBottom, cachedSkyBottom[0], cachedSkyBottom[1], cachedSkyBottom[2]);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
 
-      gl.uniform1f(loc.time, elapsed);
-      gl.uniform1f(loc.count, Math.min(6, Math.max(1, p.count)));
-      gl.uniform3f(loc.cloud, cachedCloud[0], cachedCloud[1], cachedCloud[2]);
-      gl.uniform3f(loc.skyTop, cachedSkyTop[0], cachedSkyTop[1], cachedSkyTop[2]);
-      gl.uniform3f(loc.skyBottom, cachedSkyBottom[0], cachedSkyBottom[1], cachedSkyBottom[2]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
       frame = requestAnimationFrame(draw);
     };
 
-    frame = requestAnimationFrame(draw);
+    const startLoop = () => {
+      if (running && isVisible && !document.hidden && !frame) {
+        frame = requestAnimationFrame(draw);
+      }
+    };
 
-    // IntersectionObserver: only render when the canvas is in (or near) the viewport
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // IntersectionObserver: start/stop rAF loop cleanly (0% CPU when off-screen)
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           isVisible = entry.isIntersecting;
         }
+        if (isVisible) {
+          startLoop();
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
       },
-      { rootMargin: "200px" }, // Start rendering slightly before it scrolls into view
+      { rootMargin: "200px" },
     );
     visibilityObserver.observe(canvas);
 
     return () => {
       running = false;
-      cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       gl.deleteBuffer(buffer);

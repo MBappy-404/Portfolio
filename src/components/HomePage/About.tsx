@@ -20,7 +20,7 @@ import {
 import { Inter } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import heroMe from "../../../public/heroBappy.png";
+import aboutMe from "../../../public/about-bappy.webp";
 import { MaskText } from "../MaskText";
 
 const inter = Inter({
@@ -177,8 +177,7 @@ const About = () => {
                   trigger: bioTextRef.current,
                   start: "top 82%",
                   end: "bottom 48%",
-                  scrub: 0.8,
-                  invalidateOnRefresh: true,
+                  scrub: 0.6,
                 },
               }
             );
@@ -233,10 +232,15 @@ const About = () => {
         window.addEventListener("resize", handleResize, { passive: true });
         resizeFn = handleResize;
 
+        let isMarqueeActive = false;
         const st = ScrollTrigger.create({
           trigger: containerRef.current,
           start: "top bottom",
           end: "bottom top",
+          onEnter: () => { isMarqueeActive = true; },
+          onEnterBack: () => { isMarqueeActive = true; },
+          onLeave: () => { isMarqueeActive = false; },
+          onLeaveBack: () => { isMarqueeActive = false; },
           onUpdate: (self) => {
             const v = self.getVelocity();
             if (v > 40) {
@@ -249,6 +253,7 @@ const About = () => {
         triggerInstance = st;
 
         const updateMarquee = () => {
+          if (!isMarqueeActive) return;
           currentSpeed += (targetSpeed - currentSpeed) * 0.08;
           targetSpeed += (defaultDrift - targetSpeed) * 0.04;
 
@@ -324,8 +329,8 @@ const About = () => {
 
       {/* ═══ AMBIENT ATMOSPHERIC GLOWS ═══ */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
-        <div className="hidden md:block absolute top-[5%] right-[-8%] w-[650px] h-[650px] bg-purple-400/[0.06] dark:bg-purple-600/[0.10] rounded-full blur-[180px] transform-gpu" />
-        <div className="hidden md:block absolute bottom-[5%] left-[-8%] w-[550px] h-[550px] bg-indigo-400/[0.05] dark:bg-indigo-600/[0.08] rounded-full blur-[160px] transform-gpu" />
+        <div className="hidden md:block absolute top-[5%] right-[-8%] w-[650px] h-[650px] bg-purple-400/[0.06] dark:bg-purple-600/[0.10] rounded-full blur-[110px] transform-gpu" />
+        <div className="hidden md:block absolute bottom-[5%] left-[-8%] w-[550px] h-[550px] bg-indigo-400/[0.05] dark:bg-indigo-600/[0.08] rounded-full blur-[100px] transform-gpu" />
         <div className="md:hidden absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(139,92,246,0.04),transparent_70%)]" />
       </div>
 
@@ -363,11 +368,13 @@ const About = () => {
             {/* Main Image Box */}
             <div className="relative aspect-[4/4.4] w-full rounded-3xl overflow-hidden border border-slate-200/70 dark:border-white/10 bg-slate-100 dark:bg-[#0a0a0a] z-10 shadow-[0_20px_45px_rgba(0,0,0,0.05)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] transition-all duration-700 ease-out group">
               <Image
-                src={heroMe}
+                src={aboutMe}
                 alt="Bappy — Full Stack Developer"
                 fill
-                priority
-                className="object-cover object-center scale-100 group-hover:scale-[1.025] transition-transform duration-700"
+                sizes="(max-width: 640px) 95vw, 460px"
+                quality={85}
+                placeholder="blur"
+                className="object-cover object-top scale-100 group-hover:scale-[1.025] transition-transform duration-700"
               />
 
               {/* Bottom Gradient overlay */}
@@ -383,7 +390,7 @@ const About = () => {
                     Full Stack Developer
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] text-emerald-400 font-medium font-sans">
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/75 border border-white/15 text-[11px] text-emerald-400 font-medium font-sans">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <span>Available</span>
                 </div>
@@ -401,7 +408,7 @@ const About = () => {
               {bioParagraphs.map((paragraph, pIdx) => (
                 <p
                   key={pIdx}
-                  className="font-sans font-medium sm:font-semibold text-[17px] sm:text-[19px] md:text-[21px] lg:text-[23px] xl:text-[24px] leading-[1.6] sm:leading-[1.65] text-slate-900 dark:text-white"
+                  className="font-space-grotesk font-medium sm:font-semibold text-[17px] sm:text-[19px] md:text-[21px] lg:text-[23px] xl:text-[24px] leading-[1.6] sm:leading-[1.65] text-slate-900 dark:text-white"
                 >
                   {paragraph.split(" ").map((word, wIdx) => (
                     <span key={wIdx} className="inline-block mr-[0.28em] last:mr-0">

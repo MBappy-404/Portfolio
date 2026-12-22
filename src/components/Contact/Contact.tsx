@@ -267,24 +267,6 @@ const ContactPage = () => {
 
   return (
     <div ref={containerRef} className={`transition-colors duration-300 ${inter.variable}`}>
-      <style jsx global>{`
-        @property --border-angle {
-          syntax: "<angle>";
-          inherits: true;
-          initial-value: 0deg;
-        }
-
-        @keyframes border-spin {
-          100% {
-            --border-angle: 360deg;
-          }
-        }
-
-        .animate-contact-border {
-          animation: border-spin 6s linear infinite;
-        }
-      `}</style>
-
       {/* ── SECTION 1: HERO & SUMMARY DETAILS (WITH 3D CONTACT BG COVER) ── */}
       <section
         className="pt-24 sm:pt-32 md:pt-36 pb-14 sm:pb-20 relative overflow-hidden bg-white text-slate-900 border-b border-slate-100 select-none"
@@ -400,7 +382,7 @@ const ContactPage = () => {
           <CloudShader
             className="w-full h-full min-h-full"
             speed={0.6}
-            count={5}
+            count={4}
             cloudColor="#a855f7"
             skyTopColor="#0b0618"
             skyBottomColor="#020617"
@@ -409,10 +391,10 @@ const ContactPage = () => {
           <div className="absolute inset-0 bg-gradient-to-b from-[#020617] via-transparent to-[#020617] pointer-events-none" />
         </div>
 
-        {/* Ambient atmospheric glows */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-          <div className="absolute top-[20%] right-[10%] w-[500px] h-[500px] bg-[#6c2bd9]/10 rounded-full blur-[140px] animate-[pulse_8s_infinite]" />
-          <div className="absolute bottom-[10%] left-[10%] w-[450px] h-[450px] bg-[#c957d1]/10 rounded-full blur-[130px] animate-[pulse_10s_infinite_2s]" />
+        {/* Ambient atmospheric glows (static on desktop, hidden on mobile for 60fps) */}
+        <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none z-0">
+          <div className="absolute top-[20%] right-[10%] w-[500px] h-[500px] bg-[#6c2bd9]/10 rounded-full blur-[100px] transform-gpu" />
+          <div className="absolute bottom-[10%] left-[10%] w-[450px] h-[450px] bg-[#c957d1]/10 rounded-full blur-[100px] transform-gpu" />
         </div>
 
         <div className="mx-auto px-4 sm:px-6 md:px-8 max-w-7xl relative z-10">
@@ -468,7 +450,9 @@ const ContactPage = () => {
 
             {/* Right Column (7 Cols) - Contact Form Card */}
             <div ref={rightColRef} className="lg:col-span-7 w-full">
-              <div className="p-5 sm:p-8 md:p-10 [background:linear-gradient(45deg,#080b11,theme(colors.gray.900),#172033)_padding-box,conic-gradient(from_var(--border-angle),theme(colors.gray.600/.20)_80%,theme(colors.indigo.500)_86%,theme(colors.indigo.300)_90%,theme(colors.indigo.500)_94%,theme(colors.slate.600/.48))_border-box] rounded-2xl sm:rounded-3xl border border-transparent animate-contact-border shadow-2xl">
+              <div className="relative p-[1.5px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl">
+                <div className="pointer-events-none absolute -inset-[80%] animate-[spin_6s_linear_infinite] bg-[conic-gradient(from_0deg,rgba(75,85,99,0.2)_80%,#6366f1_86%,#a5b4fc_90%,#6366f1_94%,rgba(71,85,105,0.48))] will-change-transform" />
+                <div className="relative z-10 p-5 sm:p-8 md:p-10 [background:linear-gradient(45deg,#080b11,theme(colors.gray.900),#172033)] rounded-[15px] sm:rounded-[23px]">
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <Field
@@ -572,6 +556,7 @@ const ContactPage = () => {
                     </div>
                   )}
                 </form>
+                </div>
               </div>
             </div>
           </div>

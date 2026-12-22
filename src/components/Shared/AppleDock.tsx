@@ -200,20 +200,36 @@ export default function AppleDock() {
       return;
     }
 
-    const checkScroll = () => {
+    let triggerY = 300;
+    const updateTriggerY = () => {
       const aboutEl = document.getElementById("about-section");
       if (aboutEl) {
-        const rect = aboutEl.getBoundingClientRect();
-        // Visible when About section enters lower portion of screen
-        setIsVisible(rect.top <= window.innerHeight * 0.82);
+        const docTop = aboutEl.getBoundingClientRect().top + window.scrollY;
+        triggerY = Math.max(120, docTop - window.innerHeight * 0.82);
       } else {
-        setIsVisible(window.scrollY > 300);
+        triggerY = 300;
       }
     };
 
+    const checkScroll = () => {
+      const next = window.scrollY >= triggerY;
+      setIsVisible((prev) => (prev === next ? prev : next));
+    };
+
+    updateTriggerY();
     checkScroll();
+
+    const handleResize = () => {
+      updateTriggerY();
+      checkScroll();
+    };
+
     window.addEventListener("scroll", checkScroll, { passive: true });
-    return () => window.removeEventListener("scroll", checkScroll);
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkScroll);
+      window.removeEventListener("resize", handleResize);
+    };
   }, [pathname]);
 
   const handleNavigate = (href: string, isExternal?: boolean) => {
@@ -234,37 +250,34 @@ export default function AppleDock() {
         onMouseLeave={() => mouseX.set(Infinity)}
         initial={false}
         animate={{
-          y: isVisible ? 0 : 120,
+          y: isVisible ? 0 : 96,
           opacity: isVisible ? 1 : 0,
-          scale: isVisible ? 1 : 0.88,
-          pointerEvents: isVisible ? "auto" : "none",
         }}
         transition={{
-          duration: 0.55,
+          duration: 0.36,
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="relative flex items-end h-[68px] gap-2.5 px-3.5 pb-2.5 rounded-2xl overflow-visible will-change-transform"
+        style={{ pointerEvents: isVisible ? "auto" : "none" }}
+        className="relative flex items-end h-[68px] gap-2.5 px-3.5 pb-2.5 rounded-2xl overflow-visible will-change-transform transform-gpu"
       >
         {/* === MINIMAL 2-COLOR NEON BORDER GLOW (Violet + Cyan, Soft Atmospheric Aura) === */}
-        <div className="absolute -inset-[2.5px] rounded-[18.5px] overflow-hidden -z-20 pointer-events-none blur-[6px] opacity-80">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 4.5, ease: "linear", repeat: Infinity }}
-            className="absolute -inset-[200%] origin-center bg-[conic-gradient(from_0deg,transparent_0_270deg,#8b5cf6_315deg,#00f5ff_360deg)]"
+        <div className="absolute -inset-[2.5px] rounded-[18.5px] overflow-hidden -z-20 pointer-events-none blur-[6px] opacity-80 flex items-center justify-center">
+          <div
+            className="w-[150%] aspect-square shrink-0 origin-center bg-[conic-gradient(from_0deg,transparent_0_270deg,#8b5cf6_315deg,#00f5ff_360deg)] animate-[spin_4.5s_linear_infinite] will-change-transform"
+            style={{ animationPlayState: isVisible ? "running" : "paused" }}
           />
         </div>
 
         {/* === MINIMAL 2-COLOR SHARP BORDER BEAM (Circulating Violet to Electric Cyan ray) === */}
-        <div className="absolute -inset-[1.5px] rounded-[17.5px] overflow-hidden -z-10 pointer-events-none p-[1.5px]">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 4.5, ease: "linear", repeat: Infinity }}
-            className="absolute -inset-[200%] origin-center bg-[conic-gradient(from_0deg,transparent_0_270deg,#8b5cf6_315deg,#00f5ff_360deg)] opacity-100"
+        <div className="absolute -inset-[1.5px] rounded-[17.5px] overflow-hidden -z-10 pointer-events-none p-[1.5px] flex items-center justify-center">
+          <div
+            className="w-[150%] aspect-square shrink-0 origin-center bg-[conic-gradient(from_0deg,transparent_0_270deg,#8b5cf6_315deg,#00f5ff_360deg)] animate-[spin_4.5s_linear_infinite] will-change-transform"
+            style={{ animationPlayState: isVisible ? "running" : "paused" }}
           />
         </div>
 
-        {/* === ORIGINAL DOCK BACKGROUND BODY (Completely solid & pure, zero color bleed inside) === */}
-        <div className="absolute inset-0 rounded-2xl bg-white/95 dark:bg-[#0c0f18]/95 backdrop-blur-2xl border border-zinc-200/80 dark:border-white/15 shadow-[0_20px_45px_-10px_rgba(0,0,0,0.18),0_2px_6px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_25px_50px_-10px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.18)] z-0 pointer-events-none" />
+        {/* === ORIGINAL DOCK BACKGROUND BODY (Pure surface with light blur for 60fps scroll) === */}
+        <div className="absolute inset-0 rounded-2xl bg-white/95 dark:bg-[#0c0f18]/95 backdrop-blur-md border border-zinc-200/80 dark:border-white/15 shadow-[0_20px_45px_-10px_rgba(0,0,0,0.18),0_2px_6px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_25px_50px_-10px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.18)] z-0 pointer-events-none" />
 
         {/* Navigation Route Boxes */}
         {DOCK_ITEMS.map((item) => (
